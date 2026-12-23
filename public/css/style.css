@@ -46,7 +46,9 @@ h1, h2, .logo { font-family: var(--title); font-weight: 700; line-height: 1.35; 
 /* トップの大きな見出しと写真 */
 .hero { padding-bottom: 28px; background: linear-gradient(var(--lavender) 74%, var(--paper) 74%); overflow: hidden; }
 .hero-text { padding: clamp(28px, 4vw, 56px) var(--gutter) clamp(24px, 3vw, 40px); text-align: center; }
-.hero h1 { font-size: clamp(32px, 5vw, 56px); }
+.site-head { justify-content: flex-end; }
+.hero h1 { font-size: clamp(40px, 6.5vw, 76px); }
+.hero h1 a { text-decoration: none; }
 .hero-text p { margin-top: 10px; text-wrap: balance; word-break: auto-phrase; }
 .hero-img { max-width: 1320px; margin: 0 auto; padding: 0 var(--gutter); }
 .hero-img img { width: 100%; filter: drop-shadow(0 10px 14px rgb(42 33 56 / .28)); }

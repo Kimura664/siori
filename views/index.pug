@@ -1,17 +1,16 @@
 extends layout.pug
 
 block title
-  title= currentTag ? `${currentTag.name}のしおり | しおり不定期便` : "しおり不定期便"
+  title= currentTag ? `${currentTag.name}のしおり | しおり博物館` : "しおり博物館"
 
 block body
   .hero
     header.site-head
-      a.logo(href="/") しおり不定期便
       nav(aria-label="メインメニュー")
         a(href="#works") しおり
         a(href="#kiriban") キリ番
     .hero-text
-      h1 美しいしおりの紹介
+      h1: a(href="/") しおり博物館
       p あなたの読書体験を彩る、美しいしおりたちをご紹介します。
     .hero-img
       img(src="/images/hero.webp", width="2000", height="724", alt="ビーズやガラスの飾りがついた4種類のしおりの写真")
@@ -46,7 +45,7 @@ block body
     strong 100
 
   footer.site-foot
-    p &copy; 2024 しおり不定期便
+    p &copy; 2024 しおり博物館
 
   dialog#viewer(aria-labelledby="viewer-title")
     img(alt="")
