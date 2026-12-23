@@ -36,7 +36,23 @@ block content
         each r in rooms
           label
             input(type="radio", name="material", value=r.id, checked=item.material === r.id, required)
-            span= r.material
+            span= r.name
+
+    each kind in tagKinds
+      - const chosen = (item[kind.key] || "").split(",")
+      fieldset
+        legend= kind.label
+          if kind.multiple
+            small いくつでも
+        .choices(class=kind.key)
+          each o in kind.options
+            label
+              input(type=kind.multiple ? "checkbox" : "radio", name=kind.key, value=o.id, checked=chosen.includes(String(o.id)))
+              span= o.name
+          if !kind.multiple
+            label
+              input(type="radio", name=kind.key, value="", checked=!item[kind.key])
+              span 選ばない
 
     label(for="description") 解説
     textarea#description(name="description", rows="6", maxlength="10000", placeholder="感想やエピソードなど")= item.description

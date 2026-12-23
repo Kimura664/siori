@@ -3,7 +3,8 @@ import express from "express";
 import multer from "multer";
 import sharp from "sharp";
 import { checkPassword, isAdmin, login, logout, passwordReady } from "../lib/auth.js";
-import { createShiori, deleteShiori, getShiori, listShiori, rooms, updateShiori } from "../lib/shiori.js";
+import { createShiori, deleteShiori, getShiori, listShiori, updateShiori } from "../lib/shiori.js";
+import { rooms, tagKinds } from "../lib/tags.js";
 
 const router = express.Router();
 const upload = multer({
@@ -50,7 +51,7 @@ router.get("/", async (req, res) => {
 });
 
 // --- 投稿と編集 ---
-const showForm = (res, data) => res.render("admin/form", { rooms, errors: [], current: null, ...data });
+const showForm = (res, data) => res.render("admin/form", { rooms, tagKinds, errors: [], current: null, ...data });
 
 // 写真は向きを直して縮小する。位置情報などの撮影データはここで消える
 async function convertPhoto(file) {
@@ -70,6 +71,11 @@ async function readForm(req, current) {
     description: text("description"),
     link: text("link"),
   };
+  for (const { key, multiple, options } of tagKinds) {
+    const chosen = [].concat(body[key] ?? []).map(String);
+    const ids = options.map((o) => String(o.id)).filter((id) => chosen.includes(id));
+    item[key] = (multiple ? ids : ids.slice(0, 1)).join(",");
+  }
   const errors = [];
   if (req.uploadError) errors.push(req.uploadError);
   if (!item.name) errors.push("名前を入力してください。");

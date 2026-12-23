@@ -1,5 +1,22 @@
 extends layout.pug
 
+mixin slider(link)
+  .slider
+    ul.slides(tabindex=item.photos.length > 1 ? "0" : null, aria-label="写真")
+      each p, i in item.photos
+        - const alt = i ? `${item.name}の写真 ${i + 1}枚目` : item.name
+        li
+          if link
+            a(href=`/photo/${p.id}`)
+              img(src=`/photo/${p.id}`, alt=alt)
+          else
+            img(src=`/photo/${p.id}`, alt=alt, loading="lazy")
+    if item.photos.length > 1
+      .controls
+        button.prev(type="button", aria-label="前の写真") ‹
+        span.position(aria-live="polite") 1 / #{item.photos.length}
+        button.next(type="button", aria-label="次の写真") ›
+
 block title
   title #{item.name} | しおり博物館
 
@@ -10,10 +27,7 @@ block body
       nav
         a(href=`/admin/${item.no}/edit`) 編集する
   main.detail
-    .photos
-      each p, i in item.photos
-        a(href=`/photo/${p.id}`)
-          img(src=`/photo/${p.id}`, alt=i ? `${item.name}の写真 ${i + 1}枚目` : item.name)
+    +slider(true)
     .about
       span.no No.#{item.number}
       h1= item.name
@@ -21,6 +35,12 @@ block body
         div
           dt 素材
           dd: a(href=`/room/${item.material}#works`) #{item.materialName}（第#{item.material}展示室）
+        each kind in item.tags
+          div
+            dt= kind.label
+            dd
+              each o in kind.options
+                a.tag(href=`/?${kind.key}=${o.id}#works`)= o.name
         div
           dt 更新日
           dd= item.date
@@ -30,6 +50,16 @@ block body
         .ad
           span 広告
           a.btn(href=item.link, target="_blank", rel="sponsored nofollow noopener") 商品ページを見る
-      a.back(href="/#works") 展示一覧へ戻る
+  nav.near(aria-label="ほかのしおり")
+    if item.prev
+      a(href=`/shiori/${item.prev}`, rel="prev") ‹ 前のしおり
+    a.all(href="/#works") 展示一覧
+    if item.next
+      a(href=`/shiori/${item.next}`, rel="next") 次のしおり ›
   footer.site-foot
     p &copy; しおり博物館
+
+  dialog#viewer(aria-label=`${item.name}の写真`)
+    +slider(false)
+    button.close(type="button", aria-label="閉じる") ×
+  script(src="/js/slider.js")

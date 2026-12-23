@@ -1,7 +1,8 @@
 import express from "express";
 import { setupTables } from "./DB/DB.js";
 import { isAdmin, passwordReady } from "./lib/auth.js";
-import { getPhoto, getShiori, listShiori, rooms } from "./lib/shiori.js";
+import { getPhoto, getShiori, listShiori } from "./lib/shiori.js";
+import { rooms, tagKinds } from "./lib/tags.js";
 import adminRouter from "./routes/admin.js";
 
 const app = express();
@@ -19,7 +20,15 @@ app.use(express.static("public"));                // CSS / 画像
 // --- 展示室（一覧と検索） ---
 async function showRoom(req, res, room) {
   const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
-  res.render("index", { items: await listShiori({ room: room?.id, q }), rooms, room, q });
+  const tags = {};
+  for (const { key, options } of tagKinds) {
+    const option = options.find((o) => String(o.id) === req.query[key]);
+    if (option) tags[key] = option.id;
+  }
+  // 展示室を移っても、検索と絞り込みを引き継ぐ
+  const query = new URLSearchParams({ ...(q && { q }), ...tags }).toString();
+  const items = await listShiori({ room: room?.id, q, tags });
+  res.render("index", { items, rooms, tagKinds, room, q, tags, query: query && `?${query}` });
 }
 app.get("/", (req, res) => showRoom(req, res));
 app.get("/room/:id", (req, res, next) => {

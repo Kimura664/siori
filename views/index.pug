@@ -1,7 +1,7 @@
 extends layout.pug
 
 block title
-  title= room ? `第${room.id}展示室 ${room.material} | しおり博物館` : "しおり博物館"
+  title= room ? `第${room.id}展示室 ${room.name} | しおり博物館` : "しおり博物館"
   meta(name="description", content="集めたしおりを、ひとつずつ紹介する個人サイトです。")
 
 block body
@@ -15,18 +15,25 @@ block body
   main#works.works
     nav.rooms(aria-label="展示室")
       each r in rooms
-        a(href=`/room/${r.id}#works`, aria-current=room && room.id === r.id ? "page" : null)
+        a(href=`/room/${r.id}${query}#works`, aria-current=room && room.id === r.id ? "page" : null)
           small 第#{r.id}展示室
-          = r.material
+          = r.name
 
     form.search(role="search", action=`${room ? `/room/${room.id}` : "/"}#works`)
-      input#q(type="search", name="q", value=q, maxlength="100", aria-label="しおりを検索", placeholder=room ? "この展示室で検索" : "名前・素材・番号など")
-      button.btn(type="submit") 検索
+      .words
+        input#q(type="search", name="q", value=q, maxlength="100", aria-label="しおりを検索", placeholder=room ? "この展示室で検索" : "名前・素材・番号など")
+        button.btn(type="submit") 検索
+      .filters
+        each kind in tagKinds
+          select(name=kind.key, aria-label=kind.label, class=tags[kind.key] ? "on" : null)
+            option(value="")= kind.label
+            each o in kind.options
+              option(value=o.id, selected=tags[kind.key] === o.id)= o.name
 
     .works-head
-      h2= room ? `第${room.id}展示室 ${room.material}` : "すべての展示"
+      h2= room ? `第${room.id}展示室 ${room.name}` : "すべての展示"
       p.count #{q ? `「${q}」の検索結果 ` : ""}#{items.length}件
-      if room || q
+      if room || query
         a(href="/#works") すべての展示を見る
 
     if items.length
@@ -40,8 +47,9 @@ block body
               h3= s.name
               p= s.materialName
     else
-      p.empty= q ? "見つかりませんでした。別の言葉でお試しください。" : "まだ展示がありません。"
+      p.empty= query ? "見つかりませんでした。条件を変えてお試しください。" : "まだ展示がありません。"
 
   footer.site-foot
     p &copy; しおり博物館
     a(href="/admin") 管理
+  script(src="/js/filter.js")
