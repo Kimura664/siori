@@ -70,5 +70,5 @@ const port = Number(process.env.PORT) || 3000;
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);
   if (!passwordReady())
-    console.warn("ADMIN_PASSWORD（12文字以上）が未設定なので、管理ページには入れません。.env.example を見てください。");
+    console.warn("ADMIN_PASSWORD_HASH が正しく設定されていないので、管理ページには入れません。npm run password で作れます。");
 });

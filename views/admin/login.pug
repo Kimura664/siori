@@ -12,4 +12,4 @@ block content
       input#password(type="password", name="password", required, autocomplete="current-password")
       button.btn(type="submit") ログイン
   else
-    p.errors 管理パスワードがまだ設定されていません。.env に ADMIN_PASSWORD を12文字以上で設定し、サーバーを起動し直してください。
+    p.errors 管理パスワードがまだ設定されていません。npm run password で作った文字列を ADMIN_PASSWORD_HASH に設定し、サーバーを起動し直してください。

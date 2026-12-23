@@ -26,8 +26,8 @@ router.get("/login", (req, res) => {
   if (isAdmin(req)) return res.redirect("/admin");
   res.render("admin/login", { ready: passwordReady() });
 });
-router.post("/login", (req, res) => {
-  const result = checkPassword(req, req.body?.password ?? "");
+router.post("/login", async (req, res) => {
+  const result = await checkPassword(req, req.body?.password ?? "");
   if (result === "ok") {
     login(req, res);
     return res.redirect("/admin");
