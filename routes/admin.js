@@ -67,7 +67,6 @@ async function readForm(req, current) {
   const item = {
     name: text("name"),
     material: Number(body.material) || 0,
-    maker: text("maker"),
     description: text("description"),
     link: text("link"),
   };
@@ -76,7 +75,6 @@ async function readForm(req, current) {
   if (!item.name) errors.push("名前を入力してください。");
   if ([...item.name].length > 60) errors.push("名前は60字までです。");
   if (!rooms.some((r) => r.id === item.material)) errors.push("素材を選んでください。");
-  if ([...item.maker].length > 100) errors.push("作り手は100字までです。");
   if ([...item.description].length > 10000) errors.push("解説は10000字までです。");
   if (item.link && (!/^https?:\/\/[^\s/]+/i.test(item.link) || !URL.canParse(item.link) || item.link.length > 2000))
     errors.push("アフィリエイトリンクは https:// から始まるURLを入力してください。");

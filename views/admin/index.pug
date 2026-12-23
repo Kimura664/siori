@@ -12,7 +12,7 @@ block content
           div
             span.no No.#{s.number}
             h2: a(href=`/shiori/${s.no}`)= s.name
-            p #{s.materialName}・#{s.date}
+            p #{s.materialName}・#{s.date}更新
           a.btn-sub(href=`/admin/${s.no}/edit`, aria-label=`${s.name}を編集`) 編集
   else
     p.empty まだしおりがありません。最初の1件を投稿しましょう。

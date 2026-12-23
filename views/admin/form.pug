@@ -38,10 +38,6 @@ block content
             input(type="radio", name="material", value=r.id, checked=item.material === r.id, required)
             span= r.material
 
-    label(for="maker") 作り手
-    input#maker(type="text", name="maker", value=item.maker, maxlength="100", aria-describedby="maker-hint")
-    p#maker-hint.hint 空欄なら「不明」と表示されます
-
     label(for="description") 解説
     textarea#description(name="description", rows="6", maxlength="10000", placeholder="感想やエピソードなど")= item.description
 

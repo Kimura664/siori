@@ -22,10 +22,7 @@ block body
           dt 素材
           dd: a(href=`/room/${item.material}#works`) #{item.materialName}（第#{item.material}展示室）
         div
-          dt 作り手
-          dd= item.makerName
-        div
-          dt 収蔵日
+          dt 更新日
           dd= item.date
       if item.description
         p.description= item.description

@@ -26,11 +26,13 @@ export async function setupTables() {
       no INT PRIMARY KEY,
       name VARCHAR(60) NOT NULL,
       material TINYINT NOT NULL,
-      maker VARCHAR(100) NOT NULL DEFAULT '',
       description TEXT NOT NULL,
       link VARCHAR(2000) NOT NULL DEFAULT '',
-      collected_on DATE NOT NULL
+      updated_on DATE NOT NULL
     ) DEFAULT CHARSET = utf8mb4`);
+  // 最初の版で作ったテーブルなら、「収蔵日」の列を「更新日」に変える
+  const [old] = await db.query(`SHOW COLUMNS FROM shiori LIKE 'collected_on'`);
+  if (old.length) await db.query(`ALTER TABLE shiori CHANGE collected_on updated_on DATE NOT NULL`);
   // slot 0 がメイン写真、1 と 2 がサブ写真
   await db.query(`
     CREATE TABLE IF NOT EXISTS shiori_photos (
