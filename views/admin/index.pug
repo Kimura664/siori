@@ -1,15 +1,18 @@
 extends ../layout.pug
 
 block content
-  h1 管理ページ
-  .menu
-    section
-      h2 しおり
-      p 写真・説明の登録と一覧
-      a.btn(href="/admin/bookmarks/new") しおりを追加
-      a(href="/admin/bookmarks") 一覧を見る
-    section
-      h2 タグ
-      p しおりの種類の登録と削除
-      a.btn(href="/admin/tags/new") タグを追加
-      a(href="/admin/tags") 一覧を見る
+  .title-row
+    h1 しおり一覧
+    a.btn(href="/admin/new") しおりを投稿
+  if items.length
+    ul.rows
+      each s in items
+        li
+          img(src=`/thumb/${s.photo_id}`, alt="", loading="lazy")
+          div
+            span.no No.#{s.number}
+            h2: a(href=`/shiori/${s.no}`)= s.name
+            p #{s.materialName}・#{s.date}
+          a.btn-sub(href=`/admin/${s.no}/edit`, aria-label=`${s.name}を編集`) 編集
+  else
+    p.empty まだしおりがありません。最初の1件を投稿しましょう。

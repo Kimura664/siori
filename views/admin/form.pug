@@ -1,0 +1,61 @@
+extends ../layout.pug
+
+mixin photo(slot, label)
+  - const now = current && current.photos.find((p) => p.slot === slot)
+  .photo-field
+    label(for=`photo${slot}`)
+      = label
+      if slot === 0
+        em 必須
+    img.preview(src=now ? `/thumb/${now.id}` : null, alt="", hidden=!now)
+    input(type="file", id=`photo${slot}`, name=`photo${slot}`, accept="image/jpeg,image/png,image/webp", required=slot === 0 && !current)
+    if slot && now
+      label.check
+        input(type="checkbox", name=`remove${slot}`, value="1")
+        | この写真を外す
+
+block content
+  h1= current ? `No.${current.number}を編集` : "しおりを投稿"
+  if errors.length
+    .errors(role="alert")
+      each e in errors
+        p= e
+      p 写真を選んでいた場合は、もう一度選んでください。
+  form#post.form(method="POST", enctype="multipart/form-data")
+    +photo(0, "メイン写真")
+
+    label(for="name") 名前
+      em 必須
+    input#name(type="text", name="name", value=item.name, maxlength="60", required, aria-describedby="name-hint")
+    p#name-hint.hint 60字まで
+
+    fieldset
+      legend 素材
+        em 必須
+      .choices
+        each r in rooms
+          label
+            input(type="radio", name="material", value=r.id, checked=item.material === r.id, required)
+            span= r.material
+
+    label(for="maker") 作り手
+    input#maker(type="text", name="maker", value=item.maker, maxlength="100", aria-describedby="maker-hint")
+    p#maker-hint.hint 空欄なら「不明」と表示されます
+
+    label(for="description") 解説
+    textarea#description(name="description", rows="6", maxlength="10000", placeholder="感想やエピソードなど")= item.description
+
+    +photo(1, "サブ写真1")
+    +photo(2, "サブ写真2")
+
+    label(for="link") アフィリエイトリンク
+    input#link(type="url", name="link", value=item.link, maxlength="2000", placeholder="https://", aria-describedby="link-hint")
+    p#link-hint.hint 入れたときだけ「広告」の表示つきで出ます
+
+    .actions
+      button.btn(type="submit")= current ? "保存する" : "投稿する"
+      a(href=current ? `/shiori/${current.no}` : "/admin") やめる
+  if current
+    form.delete(method="POST", action=`/admin/${current.no}/delete`, onsubmit="return confirm('このしおりを削除しますか？ 写真も消え、元に戻せません。')")
+      button.btn-sub(type="submit") このしおりを削除
+  script(src="/js/form.js")

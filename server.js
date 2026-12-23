@@ -1,60 +1,63 @@
 import express from "express";
-import { db } from "./DB/DB.js";
-import path from "path";
-import adminBookmarksRouter from "./routes/admin/bookmarks.js";
-import adminTagsRouter from "./routes/admin/tags.js"; // ← ここでインポート
+import { setupTables } from "./DB/DB.js";
+import { isAdmin, passwordReady } from "./lib/auth.js";
+import { getPhoto, getShiori, listShiori, rooms } from "./lib/shiori.js";
+import adminRouter from "./routes/admin.js";
 
 const app = express();
 
 // Pug設定
 app.set("view engine", "pug");
 app.set("views", "./views");
+if (process.env.TRUST_PROXY) app.set("trust proxy", 1);
+app.disable("x-powered-by");
 
 // ミドルウェア
-app.use(express.urlencoded({ extended: true })); // フォーム送信対応
-app.use(express.json());
-app.use(express.static("public"));               // CSS / 画像
+app.use(express.urlencoded({ extended: false })); // フォーム送信対応
+app.use(express.static("public"));                // CSS / 画像
 
-// =====================================================
-// ------------------------- ルート ----------------------
-// =====================================================
-
-// しおり一覧を表示する（tagId を渡すとその種類だけに絞り込む）
-async function renderIndex(res, next, tagId) {
-  const [tags] = await db.query(`SELECT id, name FROM tags ORDER BY name`);
-  const currentTag = tagId ? tags.find((t) => String(t.id) === tagId) : null;
-  if (tagId && !currentTag) return next(); // 存在しないタグは404
-
-  const [bookmarks] = await db.query(
-    `
-    SELECT b.id, b.title, b.description, b.image_url, t.name AS tag_name
-    FROM bookmarks b
-    LEFT JOIN tags t ON b.tag_id = t.id
-    WHERE b.delete_flag = 0 ${currentTag ? "AND b.tag_id = ?" : ""}
-    ORDER BY b.id DESC
-  `,
-    currentTag ? [currentTag.id] : []
-  );
-
-  res.render("index", { bookmarks, tags, currentTag });
+// --- 展示室（一覧と検索） ---
+async function showRoom(req, res, room) {
+  const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
+  res.render("index", { items: await listShiori({ room: room?.id, q }), rooms, room, q });
 }
-
-// --- トップページ ---
-app.get("/", (req, res, next) => renderIndex(res, next));
-
-// --- 種類（タグ）ごとのページ ---
-app.get("/tag/:id", (req, res, next) => renderIndex(res, next, req.params.id));
-
-// --- 管理者ルート ---
-app.use("/admin/bookmarks", adminBookmarksRouter);
-app.use("/admin/tags", adminTagsRouter);
-
-// 管理者トップページ
-app.get("/admin", (req, res) => {
-  res.render("admin/index");
+app.get("/", (req, res) => showRoom(req, res));
+app.get("/room/:id", (req, res, next) => {
+  const room = rooms.find((r) => String(r.id) === req.params.id);
+  return room ? showRoom(req, res, room) : next();
 });
 
-// =====================================================
-app.listen(3000, () =>
-  console.log("Server running at http://localhost:3000")
-);
+// --- しおり1件のページ ---
+app.get("/shiori/:no", async (req, res, next) => {
+  const item = await getShiori(req.params.no);
+  if (!item) return next();
+  res.render("shiori", { item, admin: isAdmin(req) });
+});
+
+// --- 写真（差し替えると番号が変わるので、長くキャッシュしてよい） ---
+const sendPhoto = (column) => async (req, res, next) => {
+  const data = await getPhoto(req.params.id, column);
+  if (!data) return next();
+  res.set("Cache-Control", "public, max-age=31536000, immutable").type("jpeg").send(data);
+};
+app.get("/photo/:id", sendPhoto("image"));
+app.get("/thumb/:id", sendPhoto("thumb"));
+
+// --- 管理ページ ---
+app.use("/admin", adminRouter);
+
+// --- 見つからない・エラー ---
+app.use((req, res) => res.status(404).render("message", { title: "ページが見つかりません" }));
+app.use((err, req, res, next) => {
+  console.error(err);
+  if (res.headersSent) return next(err);
+  res.status(500).render("message", { title: "うまく表示できませんでした" });
+});
+
+await setupTables();
+const port = Number(process.env.PORT) || 3000;
+app.listen(port, () => {
+  console.log(`Server running at http://localhost:${port}`);
+  if (!passwordReady())
+    console.warn("ADMIN_PASSWORD（12文字以上）が未設定なので、管理ページには入れません。.env.example を見てください。");
+});

@@ -1,0 +1,136 @@
+// 管理ページ：ログイン、投稿、編集、削除
+import express from "express";
+import multer from "multer";
+import sharp from "sharp";
+import { checkPassword, isAdmin, login, logout, passwordReady } from "../lib/auth.js";
+import { createShiori, deleteShiori, getShiori, listShiori, rooms, updateShiori } from "../lib/shiori.js";
+
+const router = express.Router();
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 20 * 1024 * 1024, files: 3 },
+}).fields([{ name: "photo0", maxCount: 1 }, { name: "photo1", maxCount: 1 }, { name: "photo2", maxCount: 1 }]);
+
+router.use((req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
+
+// --- ログイン ---
+router.get("/login", (req, res) => {
+  if (isAdmin(req)) return res.redirect("/admin");
+  res.render("admin/login", { ready: passwordReady() });
+});
+router.post("/login", (req, res) => {
+  const result = checkPassword(req, req.body?.password ?? "");
+  if (result === "ok") {
+    login(req, res);
+    return res.redirect("/admin");
+  }
+  res.status(result === "locked" ? 429 : 401).render("admin/login", {
+    ready: passwordReady(),
+    error:
+      result === "locked"
+        ? "間違いが続いたため、受け付けを止めています。15分ほど待ってからお試しください。"
+        : "パスワードが違います。",
+  });
+});
+
+// ここから下は、ログインしていないと使えない
+router.use((req, res, next) => (isAdmin(req) ? next() : res.redirect("/admin/login")));
+
+router.post("/logout", (req, res) => {
+  logout(req, res);
+  res.redirect("/");
+});
+
+// --- 一覧 ---
+router.get("/", async (req, res) => {
+  res.render("admin/index", { items: await listShiori() });
+});
+
+// --- 投稿と編集 ---
+const showForm = (res, data) => res.render("admin/form", { rooms, errors: [], current: null, ...data });
+
+// 写真は向きを直して縮小する。位置情報などの撮影データはここで消える
+async function convertPhoto(file) {
+  const base = sharp(file.buffer).rotate();
+  const shrink = (w, h, quality) =>
+    base.clone().resize(w, h, { fit: "inside", withoutEnlargement: true }).flatten({ background: "#fff" }).jpeg({ quality }).toBuffer();
+  const [image, thumb] = await Promise.all([shrink(1600, 1600, 82), shrink(800, 800, 78)]);
+  return { image, thumb };
+}
+
+async function readForm(req, current) {
+  const body = req.body || {};
+  const text = (key) => String(body[key] ?? "").replace(/\r\n/g, "\n").trim();
+  const item = {
+    name: text("name"),
+    material: Number(body.material) || 0,
+    maker: text("maker"),
+    description: text("description"),
+    link: text("link"),
+  };
+  const errors = [];
+  if (req.uploadError) errors.push(req.uploadError);
+  if (!item.name) errors.push("名前を入力してください。");
+  if ([...item.name].length > 60) errors.push("名前は60字までです。");
+  if (!rooms.some((r) => r.id === item.material)) errors.push("素材を選んでください。");
+  if ([...item.maker].length > 100) errors.push("作り手は100字までです。");
+  if ([...item.description].length > 10000) errors.push("解説は10000字までです。");
+  if (item.link && (!/^https?:\/\/[^\s/]+/i.test(item.link) || !URL.canParse(item.link) || item.link.length > 2000))
+    errors.push("アフィリエイトリンクは https:// から始まるURLを入力してください。");
+
+  const photos = {};
+  for (const slot of [0, 1, 2]) {
+    const file = req.files?.[`photo${slot}`]?.[0];
+    if (file) {
+      try {
+        photos[slot] = await convertPhoto(file);
+      } catch {
+        errors.push(`${slot ? `サブ写真${slot}` : "メイン写真"}を読み込めませんでした。JPEGかPNGの写真を選んでください。`);
+      }
+    } else if (slot && body[`remove${slot}`]) {
+      photos[slot] = null;
+    }
+  }
+  if (!current && !req.uploadError && !req.files?.photo0) errors.push("メイン写真を選んでください。");
+  return { item, photos, errors };
+}
+
+// 写真が大きすぎるときなども、入力画面に戻して理由を伝える
+const receive = (req, res, next) =>
+  upload(req, res, (e) => {
+    if (!e) return next();
+    if (!(e instanceof multer.MulterError)) return next(e);
+    req.uploadError =
+      e.code === "LIMIT_FILE_SIZE" ? "写真は1枚20MBまでです。" : "写真を受け取れませんでした。もう一度お試しください。";
+    next();
+  });
+
+const findItem = async (req, res, next) => {
+  req.shiori = await getShiori(req.params.no);
+  req.shiori ? next() : next("router");
+};
+
+router.get("/new", (req, res) => showForm(res, { item: {} }));
+router.post("/new", receive, async (req, res) => {
+  const { item, photos, errors } = await readForm(req);
+  if (errors.length) return showForm(res.status(400), { item, errors });
+  res.redirect(`/shiori/${await createShiori(item, photos)}`);
+});
+
+router.get("/:no/edit", findItem, (req, res) => showForm(res, { item: req.shiori, current: req.shiori }));
+router.post("/:no/edit", findItem, receive, async (req, res) => {
+  const { item, photos, errors } = await readForm(req, req.shiori);
+  if (errors.length) return showForm(res.status(400), { item, errors, current: req.shiori });
+  await updateShiori(req.shiori.no, item, photos);
+  res.redirect(`/shiori/${req.shiori.no}`);
+});
+
+router.post("/:no/delete", findItem, async (req, res) => {
+  await deleteShiori(req.shiori.no);
+  res.redirect("/admin");
+});
+
+export default router;

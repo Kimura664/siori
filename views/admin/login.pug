@@ -1,0 +1,15 @@
+extends ../layout.pug
+
+block logout
+
+block content
+  h1 ログイン
+  if ready
+    if error
+      p.errors(role="alert")= error
+    form.form(method="POST", action="/admin/login")
+      label(for="password") パスワード
+      input#password(type="password", name="password", required, autocomplete="current-password")
+      button.btn(type="submit") ログイン
+  else
+    p.errors 管理パスワードがまだ設定されていません。.env に ADMIN_PASSWORD を12文字以上で設定し、サーバーを起動し直してください。

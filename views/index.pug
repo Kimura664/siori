@@ -1,14 +1,11 @@
 extends layout.pug
 
 block title
-  title= currentTag ? `${currentTag.name}のしおり | しおり博物館` : "しおり博物館"
+  title= room ? `第${room.id}展示室 ${room.material} | しおり博物館` : "しおり博物館"
+  meta(name="description", content="集めたしおりを、ひとつずつ紹介する個人サイトです。")
 
 block body
   .hero
-    header.site-head
-      nav(aria-label="メインメニュー")
-        a(href="#works") しおり
-        a(href="#kiriban") キリ番
     .hero-text
       h1: a(href="/") しおり博物館
       p あなたの読書体験を彩る、美しいしおりたちをご紹介します。
@@ -16,41 +13,35 @@ block body
       img(src="/images/hero.webp", width="2000", height="724", alt="ビーズやガラスの飾りがついた4種類のしおりの写真")
 
   main#works.works
+    nav.rooms(aria-label="展示室")
+      each r in rooms
+        a(href=`/room/${r.id}#works`, aria-current=room && room.id === r.id ? "page" : null)
+          small 第#{r.id}展示室
+          = r.material
+
+    form.search(role="search", action=`${room ? `/room/${room.id}` : "/"}#works`)
+      input#q(type="search", name="q", value=q, maxlength="100", aria-label="しおりを検索", placeholder=room ? "この展示室で検索" : "名前・素材・番号など")
+      button.btn(type="submit") 検索
+
     .works-head
-      h2= currentTag ? currentTag.name : "しおり一覧"
-      nav.tags(aria-label="しおりの種類")
-        a(href="/#works", aria-current=currentTag ? null : "page") すべて
-        each tag in tags
-          a(href=`/tag/${tag.id}#works`, aria-current=currentTag && currentTag.id === tag.id ? "page" : null)= tag.name || "なし"
+      h2= room ? `第${room.id}展示室 ${room.material}` : "すべての展示"
+      p.count #{q ? `「${q}」の検索結果 ` : ""}#{items.length}件
+      if room || q
+        a(href="/#works") すべての展示を見る
 
-    if bookmarks.length
+    if items.length
       ul.grid
-        each b in bookmarks
+        each s in items
           li
-            if b.image_url
-              a.photo(href=b.image_url, data-title=b.title, data-text=b.description)
-                img(src=b.image_url, alt=b.title, loading="lazy")
-            else
-              .photo.no-photo 写真は準備中です
-            h3= b.title
-            if b.description
-              p= b.description
-            if b.tag_name
-              span.tag= b.tag_name
+            a(href=`/shiori/${s.no}`)
+              .photo
+                img(src=`/thumb/${s.photo_id}`, alt="", loading="lazy")
+              span.no No.#{s.number}
+              h3= s.name
+              p= s.materialName
     else
-      p.empty まだしおりがありません。
-
-  section#kiriban.kiriban
-    h2 次のキリ番
-    strong 100
+      p.empty= q ? "見つかりませんでした。別の言葉でお試しください。" : "まだ展示がありません。"
 
   footer.site-foot
-    p &copy; 2024 しおり博物館
-
-  dialog#viewer(aria-labelledby="viewer-title")
-    img(alt="")
-    .viewer-text
-      h2#viewer-title
-      p
-      button(type="button") 閉じる
-  script(src="/js/viewer.js")
+    p &copy; しおり博物館
+    a(href="/admin") 管理

@@ -1,0 +1,38 @@
+extends layout.pug
+
+block title
+  title #{item.name} | しおり博物館
+
+block body
+  header.bar
+    a.logo(href="/") しおり博物館
+    if admin
+      nav
+        a(href=`/admin/${item.no}/edit`) 編集する
+  main.detail
+    .photos
+      each p, i in item.photos
+        a(href=`/photo/${p.id}`)
+          img(src=`/photo/${p.id}`, alt=i ? `${item.name}の写真 ${i + 1}枚目` : item.name)
+    .about
+      span.no No.#{item.number}
+      h1= item.name
+      dl
+        div
+          dt 素材
+          dd: a(href=`/room/${item.material}#works`) #{item.materialName}（第#{item.material}展示室）
+        div
+          dt 作り手
+          dd= item.makerName
+        div
+          dt 収蔵日
+          dd= item.date
+      if item.description
+        p.description= item.description
+      if item.link
+        .ad
+          span 広告
+          a.btn(href=item.link, target="_blank", rel="sponsored nofollow noopener") 商品ページを見る
+      a.back(href="/#works") 展示一覧へ戻る
+  footer.site-foot
+    p &copy; しおり博物館
