@@ -1,0 +1,30 @@
+# Render（サーバー）の設定。値が sync: false のものは、Render の画面で入力する
+services:
+  - type: web
+    name: shiori-museum
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 22.24.0
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DB_SSL
+        value: "1"
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_NAME
+        value: mysiori
+      - key: DB_HOST
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

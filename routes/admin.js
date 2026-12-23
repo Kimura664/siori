@@ -6,6 +6,10 @@ import { checkPassword, isAdmin, login, logout, passwordReady } from "../lib/aut
 import { createShiori, deleteShiori, getShiori, listShiori, updateShiori } from "../lib/shiori.js";
 import { addTag, countUses, deleteTag, loadKinds, renameTag } from "../lib/tags.js";
 
+// 無料のサーバーはメモリが少ないので、写真は1枚ずつ控えめに処理する
+sharp.concurrency(1);
+sharp.cache(false);
+
 const router = express.Router();
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -79,8 +83,7 @@ async function convertPhoto(file) {
   const base = sharp(file.buffer).rotate();
   const shrink = (w, h, quality) =>
     base.clone().resize(w, h, { fit: "inside", withoutEnlargement: true }).flatten({ background: "#fff" }).jpeg({ quality }).toBuffer();
-  const [image, thumb] = await Promise.all([shrink(1600, 1600, 82), shrink(800, 800, 78)]);
-  return { image, thumb };
+  return { image: await shrink(1600, 1600, 82), thumb: await shrink(800, 800, 78) };
 }
 
 async function readForm(req, current) {

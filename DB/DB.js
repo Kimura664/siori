@@ -7,17 +7,18 @@ try {
   if (e.code !== "ENOENT") throw e;
 }
 
-export const db = mysql.createPool({
+const database = process.env.DB_NAME || "mysiori";
+const server = {
   host: process.env.DB_HOST || "localhost",
   port: Number(process.env.DB_PORT) || 3306,
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD ?? "root",
-  database: process.env.DB_NAME || "mysiori",
-  ssl: process.env.DB_SSL ? {} : undefined,
+  ssl: process.env.DB_SSL ? { minVersion: "TLSv1.2" } : undefined, // 証明書も確かめる
   charset: "utf8mb4",
   dateStrings: true,
-  connectionLimit: 5,
-});
+};
+
+export const db = mysql.createPool({ ...server, database, connectionLimit: 5, maxIdle: 1 });
 
 // まとめて成功するか、まとめて取り消す
 export async function transaction(work) {
@@ -35,8 +36,22 @@ export async function transaction(work) {
   }
 }
 
+// データベースがまだなければ作る（ネット上のデータベースは空で始まるため）
+async function setupDatabase() {
+  try {
+    await db.query(`SELECT 1`);
+  } catch (e) {
+    if (e.code !== "ER_BAD_DB_ERROR") throw e;
+    const con = await mysql.createConnection(server);
+    await con.query(`CREATE DATABASE IF NOT EXISTS ?? DEFAULT CHARSET = utf8mb4`, [database]);
+    await con.end();
+  }
+}
+
 // 初回だけテーブルを作る。以前の bookmarks / tags には触らない
+// COLLATE は、英字の大文字と小文字を区別せずに検索するための指定
 export async function setupTables() {
+  await setupDatabase();
   await db.query(`
     CREATE TABLE IF NOT EXISTS shiori (
       no INT PRIMARY KEY,
@@ -49,7 +64,7 @@ export async function setupTables() {
       motif VARCHAR(100) NOT NULL DEFAULT '',
       shape VARCHAR(100) NOT NULL DEFAULT '',
       design VARCHAR(100) NOT NULL DEFAULT ''
-    ) DEFAULT CHARSET = utf8mb4`);
+    ) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci`);
   // 最初の版で作ったテーブルなら、「収蔵日」の列を「更新日」に変える
   const [old] = await db.query(`SHOW COLUMNS FROM shiori LIKE 'collected_on'`);
   if (old.length) await db.query(`ALTER TABLE shiori CHANGE collected_on updated_on DATE NOT NULL`);

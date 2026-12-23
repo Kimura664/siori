@@ -13,6 +13,9 @@ app.set("views", "./views");
 if (process.env.TRUST_PROXY) app.set("trust proxy", 1);
 app.disable("x-powered-by");
 
+// サーバーが動いているかの確認用（データベースは使わない）
+app.get("/healthz", (req, res) => res.send("ok"));
+
 // ミドルウェア
 app.use(express.urlencoded({ extended: false })); // フォーム送信対応
 app.use(express.static("public"));                // CSS / 画像
