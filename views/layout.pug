@@ -14,8 +14,9 @@ html(lang="ja")
       header.bar
         a.logo(href="/admin") しおり博物館 管理
         nav(aria-label="管理メニュー")
-          a(href="/") サイトを見る
           block logout
+            a(href="/admin/tags") タグ
+            a(href="/") サイトを見る
             form(method="POST", action="/admin/logout")
               button.link(type="submit") ログアウト
       main.admin

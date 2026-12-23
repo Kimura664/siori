@@ -2,7 +2,7 @@ import express from "express";
 import { setupTables } from "./DB/DB.js";
 import { isAdmin, passwordReady } from "./lib/auth.js";
 import { getPhoto, getShiori, listShiori } from "./lib/shiori.js";
-import { rooms, tagKinds } from "./lib/tags.js";
+import { loadKinds, setupTags } from "./lib/tags.js";
 import adminRouter from "./routes/admin.js";
 
 const app = express();
@@ -17,23 +17,19 @@ app.disable("x-powered-by");
 app.use(express.urlencoded({ extended: false })); // フォーム送信対応
 app.use(express.static("public"));                // CSS / 画像
 
-// --- 一覧と検索（/room/番号 は素材ごと） ---
-async function showRoom(req, res, room) {
+// --- 一覧と検索 ---
+app.get("/", async (req, res) => {
   const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
+  const kinds = await loadKinds();
   const tags = {};
-  for (const { key, options } of tagKinds) {
+  const chosen = [];
+  for (const { key, options } of kinds) {
     const option = options.find((o) => String(o.id) === req.query[key]);
-    if (option) tags[key] = option.id;
+    if (!option) continue;
+    tags[key] = option.id;
+    chosen.push(option.name);
   }
-  // 素材を切り替えても、検索と絞り込みを引き継ぐ
-  const query = new URLSearchParams({ ...(q && { q }), ...tags }).toString();
-  const items = await listShiori({ room: room?.id, q, tags });
-  res.render("index", { items, rooms, tagKinds, room, q, tags, query: query && `?${query}` });
-}
-app.get("/", (req, res) => showRoom(req, res));
-app.get("/room/:id", (req, res, next) => {
-  const room = rooms.find((r) => String(r.id) === req.params.id);
-  return room ? showRoom(req, res, room) : next();
+  res.render("index", { items: await listShiori({ q, tags }), kinds, q, tags, chosen });
 });
 
 // --- しおり1件のページ ---
@@ -64,6 +60,7 @@ app.use((err, req, res, next) => {
 });
 
 await setupTables();
+await setupTags();
 const port = Number(process.env.PORT) || 3000;
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);

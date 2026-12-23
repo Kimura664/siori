@@ -1,7 +1,7 @@
 extends layout.pug
 
 block title
-  title= room ? `${room.name}のしおり | しおり博物館` : "しおり博物館"
+  title= chosen.length ? `${chosen.join(" × ")}のしおり | しおり博物館` : "しおり博物館"
   meta(name="description", content="集めたしおりを、ひとつずつ紹介する個人サイトです。")
 
 block body
@@ -13,26 +13,21 @@ block body
       img(src="/images/hero.webp", width="2000", height="724", alt="ビーズやガラスの飾りがついた4種類のしおりの写真")
 
   main#works.works
-    nav.rooms(aria-label="素材")
-      each r in rooms
-        a(href=`/room/${r.id}${query}#works`, aria-current=room && room.id === r.id ? "page" : null)
-          = r.name
-
-    form.search(role="search", action=`${room ? `/room/${room.id}` : "/"}#works`)
+    form.search(role="search", action="/#works")
       .words
-        input#q(type="search", name="q", value=q, maxlength="100", aria-label="しおりを検索", placeholder=room ? `${room.name}の中から検索` : "名前・素材・番号など")
+        input#q(type="search", name="q", value=q, maxlength="100", aria-label="しおりを検索", placeholder="名前・タグ・番号など")
         button.btn(type="submit") 検索
       .filters
-        each kind in tagKinds
+        each kind in kinds
           select(name=kind.key, aria-label=kind.label, class=tags[kind.key] ? "on" : null)
             option(value="")= kind.label
             each o in kind.options
               option(value=o.id, selected=tags[kind.key] === o.id)= o.name
 
     .works-head
-      h2= room ? `${room.name}のしおり` : "すべての展示"
+      h2= chosen.length ? chosen.join(" × ") : "すべての展示"
       p.count #{q ? `「${q}」の検索結果 ` : ""}#{items.length}件
-      if room || query
+      if chosen.length || q
         a(href="/#works") すべての展示を見る
 
     if items.length
@@ -46,7 +41,7 @@ block body
               h3= s.name
               p= s.materialName
     else
-      p.empty= query ? "見つかりませんでした。条件を変えてお試しください。" : "まだ展示がありません。"
+      p.empty= chosen.length || q ? "見つかりませんでした。条件を変えてお試しください。" : "まだ展示がありません。"
 
   footer.site-foot
     p &copy; しおり博物館

@@ -19,6 +19,22 @@ export const db = mysql.createPool({
   connectionLimit: 5,
 });
 
+// まとめて成功するか、まとめて取り消す
+export async function transaction(work) {
+  const con = await db.getConnection();
+  try {
+    await con.beginTransaction();
+    const result = await work(con);
+    await con.commit();
+    return result;
+  } catch (e) {
+    await con.rollback();
+    throw e;
+  } finally {
+    con.release();
+  }
+}
+
 // 初回だけテーブルを作る。以前の bookmarks / tags には触らない
 export async function setupTables() {
   await db.query(`
@@ -31,13 +47,14 @@ export async function setupTables() {
       updated_on DATE NOT NULL,
       color VARCHAR(100) NOT NULL DEFAULT '',
       motif VARCHAR(100) NOT NULL DEFAULT '',
-      shape VARCHAR(100) NOT NULL DEFAULT ''
+      shape VARCHAR(100) NOT NULL DEFAULT '',
+      design VARCHAR(100) NOT NULL DEFAULT ''
     ) DEFAULT CHARSET = utf8mb4`);
   // 最初の版で作ったテーブルなら、「収蔵日」の列を「更新日」に変える
   const [old] = await db.query(`SHOW COLUMNS FROM shiori LIKE 'collected_on'`);
   if (old.length) await db.query(`ALTER TABLE shiori CHANGE collected_on updated_on DATE NOT NULL`);
   // タグの列がない版のテーブルには足す（中身は "6,11" のような番号の並び）
-  for (const key of ["color", "motif", "shape"]) {
+  for (const key of ["color", "motif", "shape", "design"]) {
     const [found] = await db.query(`SHOW COLUMNS FROM shiori LIKE '${key}'`);
     if (!found.length) await db.query(`ALTER TABLE shiori ADD COLUMN ${key} VARCHAR(100) NOT NULL DEFAULT ''`);
   }

@@ -1,0 +1,22 @@
+extends ../layout.pug
+
+block content
+  h1 タグ
+  each kind in kinds
+    section.kind(id=kind.key)
+      h2= kind.label
+      if message && message.kind === kind.key
+        p.errors(role="alert")= message.text
+      form.new-tag(method="POST", action=`/admin/tags/${kind.key}#${kind.key}`)
+        input(type="text", name="name", id=`new-${kind.key}`, maxlength="20", required, aria-label=`新しい${kind.label}の名前`, placeholder=`新しい${kind.label}`)
+        button.btn(type="submit") 追加
+      each o in kind.options
+        details
+          summary #{o.name}
+            span #{o.uses}件
+          .edit-tag
+            form(method="POST", action=`/admin/tags/${kind.key}/${o.id}/rename#${kind.key}`)
+              input(type="text", name="name", id=`name-${kind.key}-${o.id}`, value=o.name, maxlength="20", required, aria-label=`${o.name}の新しい名前`)
+              button.btn-sub(type="submit") 変更
+            form(method="POST", action=`/admin/tags/${kind.key}/${o.id}/delete#${kind.key}`, onsubmit="return confirm('このタグを削除しますか？ 付けていたしおりからも外れます。')")
+              button.btn-sub(type="submit") 削除

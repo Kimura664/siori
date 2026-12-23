@@ -32,9 +32,6 @@ block body
       span.no No.#{item.number}
       h1= item.name
       dl
-        div
-          dt 素材
-          dd: a(href=`/room/${item.material}#works`)= item.materialName
         each kind in item.tags
           div
             dt= kind.label
