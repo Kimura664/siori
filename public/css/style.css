@@ -135,6 +135,12 @@ h1, h2, .logo { font-family: var(--title); font-weight: 700; line-height: 1.35; 
 .rows h2 a { text-decoration: none; }
 .rows .btn-sub { flex: none; }
 
+.hidden-mark { margin-left: 8px; padding: 1px 10px; border-radius: 99px; background: var(--slate); color: #fff; font-size: 13px; }
+.hidden-note { padding: 10px var(--gutter); background: var(--slate); color: #fff; }
+.visibility { margin-bottom: 26px; padding: 16px 18px; background: #f1edf5; }
+.form .visibility .check { margin: 0; font-weight: 700; }
+.visibility .hint { margin: 4px 0 0 32px; }
+
 .errors { margin-bottom: 24px; padding: 14px 18px; border: 2px solid #a3243b; color: #a3243b; font-weight: 500; }
 .form { max-width: 600px; }
 .form label, .form legend { display: block; margin: 0 0 6px; padding: 0; font-weight: 700; }
@@ -154,7 +160,7 @@ h1, h2, .logo { font-family: var(--title); font-weight: 700; line-height: 1.35; 
 .choices input:checked + span { background: var(--grape); border-color: var(--grape); color: #fff; }
 .choices input:focus-visible + span { outline: 3px solid var(--grape); outline-offset: 3px; }
 .form .check { display: flex; align-items: center; gap: 10px; margin: -14px 0 26px; font-weight: 500; }
-.check input { width: 22px; min-height: 22px; margin: 0; }
+.check input { accent-color: var(--grape); width: 22px; min-height: 22px; margin: 0; }
 .actions { display: flex; align-items: center; gap: 24px; }
 .delete { max-width: 600px; margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
 

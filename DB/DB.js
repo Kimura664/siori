@@ -63,7 +63,8 @@ export async function setupTables() {
       color VARCHAR(100) NOT NULL DEFAULT '',
       motif VARCHAR(100) NOT NULL DEFAULT '',
       shape VARCHAR(100) NOT NULL DEFAULT '',
-      design VARCHAR(100) NOT NULL DEFAULT ''
+      design VARCHAR(100) NOT NULL DEFAULT '',
+      hidden TINYINT NOT NULL DEFAULT 0
     ) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci`);
   // 最初の版で作ったテーブルなら、「収蔵日」の列を「更新日」に変える
   const [old] = await db.query(`SHOW COLUMNS FROM shiori LIKE 'collected_on'`);
@@ -73,6 +74,8 @@ export async function setupTables() {
     const [found] = await db.query(`SHOW COLUMNS FROM shiori LIKE '${key}'`);
     if (!found.length) await db.query(`ALTER TABLE shiori ADD COLUMN ${key} VARCHAR(100) NOT NULL DEFAULT ''`);
   }
+  const [hidden] = await db.query(`SHOW COLUMNS FROM shiori LIKE 'hidden'`);
+  if (!hidden.length) await db.query(`ALTER TABLE shiori ADD COLUMN hidden TINYINT NOT NULL DEFAULT 0`);
   // slot 0 がメイン写真、1 と 2 がサブ写真
   await db.query(`
     CREATE TABLE IF NOT EXISTS shiori_photos (

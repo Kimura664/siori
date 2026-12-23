@@ -57,6 +57,12 @@ block content
     input#link(type="url", name="link", value=item.link, maxlength="2000", placeholder="https://", aria-describedby="link-hint")
     p#link-hint.hint 入れたときだけ「広告」の表示つきで出ます
 
+    .visibility
+      label.check
+        input#hidden(type="checkbox", name="hidden", value="1", checked=Boolean(item.hidden), aria-describedby="hidden-hint")
+        | 非公開にする
+      p#hidden-hint.hint 自分だけが見られます。下書きにも使えます
+
     .actions
       button.btn(type="submit")= current ? "保存する" : "投稿する"
       a(href=current ? `/shiori/${current.no}` : "/admin") やめる

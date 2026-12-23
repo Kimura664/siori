@@ -51,7 +51,7 @@ router.post("/logout", (req, res) => {
 
 // --- 一覧 ---
 router.get("/", async (req, res) => {
-  res.render("admin/index", { items: await listShiori() });
+  res.render("admin/index", { items: await listShiori({ withHidden: true }) });
 });
 
 // --- タグ ---
@@ -93,6 +93,7 @@ async function readForm(req, current) {
     name: text("name"),
     description: text("description"),
     link: text("link"),
+    hidden: body.hidden ? 1 : 0,
   };
   const errors = [];
   for (const { key, label, multiple, required, options } of await loadKinds()) {
@@ -137,7 +138,7 @@ const receive = (req, res, next) =>
   });
 
 const findItem = async (req, res, next) => {
-  req.shiori = await getShiori(req.params.no);
+  req.shiori = await getShiori(req.params.no, { withHidden: true });
   req.shiori ? next() : next("router");
 };
 

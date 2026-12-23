@@ -37,16 +37,18 @@ app.get("/", async (req, res) => {
 
 // --- しおり1件のページ ---
 app.get("/shiori/:no", async (req, res, next) => {
-  const item = await getShiori(req.params.no);
+  const item = await getShiori(req.params.no, { withHidden: isAdmin(req) });
   if (!item) return next();
+  if (item.hidden) res.set("Cache-Control", "no-store");
   res.render("shiori", { item, admin: isAdmin(req) });
 });
 
 // --- 写真（差し替えると番号が変わるので、長くキャッシュしてよい） ---
 const sendPhoto = (column) => async (req, res, next) => {
-  const data = await getPhoto(req.params.id, column);
-  if (!data) return next();
-  res.set("Cache-Control", "public, max-age=31536000, immutable").type("jpeg").send(data);
+  const photo = await getPhoto(req.params.id, column);
+  if (!photo || (photo.hidden && !isAdmin(req))) return next();
+  res.set("Cache-Control", photo.hidden ? "no-store" : "private, max-age=31536000, immutable");
+  res.type("jpeg").send(photo.data);
 };
 app.get("/photo/:id", sendPhoto("image"));
 app.get("/thumb/:id", sendPhoto("thumb"));

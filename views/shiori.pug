@@ -26,6 +26,8 @@ block body
     if admin
       nav
         a(href=`/admin/${item.no}/edit`) 編集する
+  if item.hidden
+    p.hidden-note 非公開です。ログインしている自分にだけ見えています。
   main.detail
     +slider(true)
     .about

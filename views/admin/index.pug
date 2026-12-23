@@ -11,6 +11,8 @@ block content
           img(src=`/thumb/${s.photo_id}`, alt="", loading="lazy")
           div
             span.no No.#{s.number}
+            if s.hidden
+              span.hidden-mark 非公開
             h2: a(href=`/shiori/${s.no}`)= s.name
             p #{s.materialName}・#{s.date}
           a.btn-sub(href=`/admin/${s.no}/edit`, aria-label=`${s.name}を編集`) 編集
