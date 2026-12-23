@@ -48,11 +48,10 @@ h1, h2, .logo { font-family: var(--title); font-weight: 700; line-height: 1.35; 
 .hero-img { max-width: 1320px; margin: 0 auto; padding: 0 var(--gutter); }
 .hero-img img { width: 100%; filter: drop-shadow(0 10px 14px rgb(42 33 56 / .28)); }
 
-/* 展示室・検索・一覧 */
+/* 素材・検索・一覧 */
 .works { max-width: 1320px; margin: 0 auto; padding: clamp(28px, 4vw, 56px) var(--gutter) clamp(56px, 7vw, 104px); }
 .rooms { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.rooms a { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; background: #ebe5f0; font-size: 19px; font-weight: 700; line-height: 1.5; text-decoration: none; }
-.rooms small { font-size: 13px; font-weight: 400; }
+.rooms a { display: flex; flex-direction: column; align-items: center; padding: 9px 4px; background: #ebe5f0; font-size: 18px; font-weight: 700; line-height: 1.5; text-decoration: none; }
 .rooms a:hover { background: var(--lavender); color: var(--ink); }
 .rooms a[aria-current] { background: var(--grape); color: #fff; }
 .search { max-width: 640px; margin: 20px auto 0; }

@@ -17,7 +17,7 @@ app.disable("x-powered-by");
 app.use(express.urlencoded({ extended: false })); // フォーム送信対応
 app.use(express.static("public"));                // CSS / 画像
 
-// --- 展示室（一覧と検索） ---
+// --- 一覧と検索（/room/番号 は素材ごと） ---
 async function showRoom(req, res, room) {
   const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
   const tags = {};
@@ -25,7 +25,7 @@ async function showRoom(req, res, room) {
     const option = options.find((o) => String(o.id) === req.query[key]);
     if (option) tags[key] = option.id;
   }
-  // 展示室を移っても、検索と絞り込みを引き継ぐ
+  // 素材を切り替えても、検索と絞り込みを引き継ぐ
   const query = new URLSearchParams({ ...(q && { q }), ...tags }).toString();
   const items = await listShiori({ room: room?.id, q, tags });
   res.render("index", { items, rooms, tagKinds, room, q, tags, query: query && `?${query}` });

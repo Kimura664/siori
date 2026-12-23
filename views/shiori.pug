@@ -34,7 +34,7 @@ block body
       dl
         div
           dt 素材
-          dd: a(href=`/room/${item.material}#works`) #{item.materialName}（第#{item.material}展示室）
+          dd: a(href=`/room/${item.material}#works`)= item.materialName
         each kind in item.tags
           div
             dt= kind.label
