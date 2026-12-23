@@ -1,0 +1,10 @@
+extends ../layout.pug
+
+block content
+  h1 タグを追加
+  form.form(method="POST", action="/admin/tags/new")
+    label(for="name") タグ名
+    input#name(type="text", name="name", required)
+    .actions
+      button.btn(type="submit") 追加する
+      a(href="/admin/tags") やめる

@@ -1,18 +1,20 @@
-doctype html
-html
-  head
-    meta(charset="UTF-8")
-    title しおり管理
-    link(rel="stylesheet", href="/css/style.css")
-  body
-    h1 しおり管理
-    a(href="/admin") ← 管理トップ戻る
-    br
-    a(href="/admin/bookmarks/new") + しおりを追加
-    hr
+extends ../layout.pug
 
-    each b in bookmarks
-      .list2
-        img(src=b.image_url, width="120")
-        p タイトル: #{b.title}
-        p タグ: #{b.tag_name || "なし"}
+block content
+  .title-row
+    h1 しおり一覧
+    a.btn(href="/admin/bookmarks/new") しおりを追加
+  if bookmarks.length
+    ul.rows
+      each b in bookmarks
+        li
+          if b.image_url
+            img(src=b.image_url, alt="", loading="lazy")
+          else
+            .thumb 写真なし
+          div
+            h2= b.title
+            p= b.description
+          span.tag= b.tag_name || "タグなし"
+  else
+    p.empty まだしおりがありません。

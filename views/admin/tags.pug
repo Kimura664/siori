@@ -1,19 +1,16 @@
 extends ../layout.pug
 
 block content
-  h1 タグ一覧
-
-  a(href="/admin/tags/new") 新しいタグを追加
-
-  table
-    tr
-      th ID
-      th タグ名
-      th 操作
-    each tag in tags
-      tr
-        td= tag.id
-        td= tag.name
-        td
-          form(method="POST", action=`/admin/tags/delete/${tag.id}`)
-            button(type="submit") 削除
+  .title-row
+    h1 タグ一覧
+    a.btn(href="/admin/tags/new") タグを追加
+  if tags.length
+    ul.rows
+      each tag in tags
+        li
+          div
+            h2= tag.name
+          form(method="POST", action=`/admin/tags/delete/${tag.id}`, onsubmit="return confirm('このタグを削除しますか？ しおりは残り、タグなしになります。')")
+            button.btn-sub(type="submit", aria-label=`${tag.name}を削除`) 削除
+  else
+    p.empty まだタグがありません。

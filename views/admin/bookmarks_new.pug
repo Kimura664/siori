@@ -1,26 +1,23 @@
 extends ../layout.pug
 
 block content
-  h1 新しいしおりを追加
-
-  form(method="POST", action="/admin/bookmarks/add", enctype="multipart/form-data")
+  h1 しおりを追加
+  form.form(method="POST", action="/admin/bookmarks/new", enctype="multipart/form-data")
     label(for="title") タイトル
-    input(type="text", name="title", id="title" required)
-    br
+    input#title(type="text", name="title", required)
 
     label(for="description") 説明
-    textarea(name="description", id="description")
-    br
+    textarea#description(name="description", rows="5")
 
     label(for="tag_id") タグ
-    select(name="tag_id")
-      option(value="") -- 選択なし --
+    select#tag_id(name="tag_id")
+      option(value="") 選択なし
       each tag in tags
         option(value=tag.id)= tag.name
-    br
 
-    label(for="image") 画像
-    input(type="file", name="image", id="image" accept="image/*")
-    br
+    label(for="image") 写真
+    input#image(type="file", name="image", accept="image/*")
 
-    button(type="submit") 追加
+    .actions
+      button.btn(type="submit") 追加する
+      a(href="/admin/bookmarks") やめる

@@ -21,4 +21,11 @@ router.post("/new", async (req, res) => {
   res.redirect("/admin/tags");
 });
 
+// 削除処理（しおりは残し、タグなしに戻す）
+router.post("/delete/:id", async (req, res) => {
+  await db.query(`UPDATE bookmarks SET tag_id = NULL WHERE tag_id = ?`, [req.params.id]);
+  await db.query(`DELETE FROM tags WHERE id = ?`, [req.params.id]);
+  res.redirect("/admin/tags");
+});
+
 export default router;

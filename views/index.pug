@@ -1,38 +1,57 @@
-doctype html
-html(lang="ja")
-  head
-    meta(charset="UTF-8")
-    meta(name="viewport", content="width=device-width, initial-scale=1.0")
-    title しおりの紹介ページ
-    link(rel="stylesheet", href="/css/style.css")
-  body
-    // サイドバー
-    aside.sidebar
-      h2 しおりの種類
-      nav
-        ul
-          each tag in tags
-            li
-              a(href=`/tag/${tag.id}`) #{tag.name || "なし"}
+extends layout.pug
 
-      // キリ番セクション
-      .sidebar-section
-        h2 キリ番
-        p 次のキリ番： 
-          strong 100
+block title
+  title= currentTag ? `${currentTag.name}のしおり | しおり不定期便` : "しおり不定期便"
 
-    // メインコンテンツ
-    .content
-      header
-        h1 美しいしおりの紹介
-        p あなたの読書体験を彩る、美しいしおりたちをご紹介します。
+block body
+  .hero
+    header.site-head
+      a.logo(href="/") しおり不定期便
+      nav(aria-label="メインメニュー")
+        a(href="#works") しおり
+        a(href="#kiriban") キリ番
+    .hero-text
+      h1 美しいしおりの紹介
+      p あなたの読書体験を彩る、美しいしおりたちをご紹介します。
+    .hero-img
+      img(src="/images/hero.webp", width="2000", height="724", alt="ビーズやガラスの飾りがついた4種類のしおりの写真")
 
-      main
+  main#works.works
+    .works-head
+      h2= currentTag ? currentTag.name : "しおり一覧"
+      nav.tags(aria-label="しおりの種類")
+        a(href="/#works", aria-current=currentTag ? null : "page") すべて
+        each tag in tags
+          a(href=`/tag/${tag.id}#works`, aria-current=currentTag && currentTag.id === tag.id ? "page" : null)= tag.name || "なし"
+
+    if bookmarks.length
+      ul.grid
         each b in bookmarks
-          section.bookmark
-            img(src=b.image_url, alt=b.title)
-            h2 #{b.title}
-            p #{b.description}
+          li
+            if b.image_url
+              a.photo(href=b.image_url, data-title=b.title, data-text=b.description)
+                img(src=b.image_url, alt=b.title, loading="lazy")
+            else
+              .photo.no-photo 写真は準備中です
+            h3= b.title
+            if b.description
+              p= b.description
+            if b.tag_name
+              span.tag= b.tag_name
+    else
+      p.empty まだしおりがありません。
 
-      footer
-        p &copy; 2024 しおりの紹介ページ
+  section#kiriban.kiriban
+    h2 次のキリ番
+    strong 100
+
+  footer.site-foot
+    p &copy; 2024 しおり不定期便
+
+  dialog#viewer(aria-labelledby="viewer-title")
+    img(alt="")
+    .viewer-text
+      h2#viewer-title
+      p
+      button(type="button") 閉じる
+  script(src="/js/viewer.js")

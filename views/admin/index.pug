@@ -1,14 +1,15 @@
-doctype html
-html
-  head
-    meta(charset="UTF-8")
-    title 管理者ページ
-    link(rel="stylesheet", href="/css/style.css")
-  body
-    h1 管理者ページ
+extends ../layout.pug
 
-    ul
-      li: a(href="/admin/bookmarks") しおり管理
-      li: a(href="/admin/bookmarks/new") しおり追加
-      li: a(href="/admin/tags") タグ管理
-      li: a(href="/admin/tags/new") タグ追加
+block content
+  h1 管理ページ
+  .menu
+    section
+      h2 しおり
+      p 写真・説明の登録と一覧
+      a.btn(href="/admin/bookmarks/new") しおりを追加
+      a(href="/admin/bookmarks") 一覧を見る
+    section
+      h2 タグ
+      p しおりの種類の登録と削除
+      a.btn(href="/admin/tags/new") タグを追加
+      a(href="/admin/tags") 一覧を見る

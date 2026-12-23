@@ -37,7 +37,7 @@ router.post("/new", upload.single("image"), async (req, res) => {
 
   await db.query(
     `INSERT INTO bookmarks (title, description, tag_id, image_url) VALUES (?, ?, ?, ?)`,
-    [title, description, tag_id, image_url]
+    [title, description, tag_id || null, image_url]
   );
 
   res.redirect("/admin/bookmarks");
