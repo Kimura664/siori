@@ -19,6 +19,7 @@ const upload = multer({
 
 router.use((req, res, next) => {
   res.set("Cache-Control", "no-store");
+  res.set("X-Robots-Tag", "noindex");   // 検索結果に出さない
   next();
 });
 

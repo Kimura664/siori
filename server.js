@@ -2,6 +2,7 @@ import express from "express";
 import { setupTables } from "./DB/DB.js";
 import { isAdmin, passwordReady, setupPassword } from "./lib/auth.js";
 import { getPhoto, getShiori, listShiori } from "./lib/shiori.js";
+import { makeCard, siteUrl, sitemap, summary } from "./lib/share.js";
 import { loadKinds, setupTags } from "./lib/tags.js";
 import adminRouter from "./routes/admin.js";
 
@@ -32,7 +33,7 @@ app.get("/", async (req, res) => {
     tags[key] = option.id;
     chosen.push(option.name);
   }
-  res.render("index", { items: await listShiori({ q, tags }), kinds, q, tags, chosen });
+  res.render("index", { items: await listShiori({ q, tags }), kinds, q, tags, chosen, base: siteUrl(req), google: process.env.GOOGLE_SITE_VERIFICATION });
 });
 
 // --- しおり1件のページ ---
@@ -40,7 +41,7 @@ app.get("/shiori/:no", async (req, res, next) => {
   const item = await getShiori(req.params.no, { withHidden: isAdmin(req) });
   if (!item) return next();
   if (item.hidden) res.set("Cache-Control", "no-store");
-  res.render("shiori", { item, admin: isAdmin(req) });
+  res.render("shiori", { item, admin: isAdmin(req), base: siteUrl(req), summary: summary(item) });
 });
 
 // --- 写真（差し替えると番号が変わるので、長くキャッシュしてよい） ---
@@ -52,6 +53,18 @@ const sendPhoto = (column) => async (req, res, next) => {
 };
 app.get("/photo/:id", sendPhoto("image"));
 app.get("/thumb/:id", sendPhoto("thumb"));
+
+// --- SNS にリンクを貼ったときに出る画像 ---
+app.get("/card/:id", async (req, res, next) => {
+  const photo = await getPhoto(req.params.id, "thumb");
+  if (!photo || photo.hidden) return next();
+  res.set("Cache-Control", "public, max-age=86400");
+  res.type("jpeg").send(await makeCard(photo.data));
+});
+
+// --- 検索エンジン向け ---
+app.get("/robots.txt", (req, res) => res.type("text").send(`User-agent: *\nAllow: /\n\nSitemap: ${siteUrl(req)}/sitemap.xml\n`));
+app.get("/sitemap.xml", async (req, res) => res.type("xml").send(sitemap(siteUrl(req), await listShiori())));
 
 // --- 管理ページ ---
 app.use("/admin", adminRouter);
