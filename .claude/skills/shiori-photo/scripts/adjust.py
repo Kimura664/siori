@@ -59,6 +59,14 @@ hull = np.zeros((H, W), np.uint8)
 cv2.fillConvexPoly(hull, cv2.convexHull((pts - crop[:2]).round().astype(np.int32)), 1)
 core = hull > 0
 hull = cv2.dilate(hull, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * round(W * 0.03) + 1,) * 2)) > 0
+# 紙の外に写った机（色のついた部分）も、写真のない角と同じように紙の色でうめる
+tint = before.max(2) - before.min(2)
+desk = np.pad((tint > np.median(tint[~empty]) + 22) & ~empty, 12, mode="edge")
+desk = ndimage.binary_opening(desk, iterations=3)[12:-12, 12:-12]
+lumps, n = ndimage.label(desk)  # しおりにつながるものは、机とみなさない
+desk &= ~np.isin(lumps, np.setdiff1d(np.unique(lumps[hull]), [0]))
+if desk.any():
+    empty |= ndimage.binary_dilation(ndimage.binary_closing(desk, iterations=6), iterations=round(W * 0.02)) & ~hull
 if (hull & empty).any():
     print("注意: しおりのすぐ近くまで写真の外です。しおりが切れていないか見てください。")
 PAPER = np.array([243, 242, 245.0])
