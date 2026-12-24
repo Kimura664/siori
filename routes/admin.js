@@ -53,14 +53,11 @@ const showPassword = (res, data) => res.render("admin/password", { min: MIN_LENG
 
 router.get("/password", (req, res) => showPassword(res, { done: req.query.done === "1" }));
 router.post("/password", async (req, res) => {
-  const [current, next, again] = ["current", "next", "again"].map((k) => (typeof req.body?.[k] === "string" ? req.body[k] : ""));
-  const fail = (status, error) => showPassword(res.status(status), { error });
-  if ([...next].length < MIN_LENGTH) return fail(400, `新しいパスワードは${MIN_LENGTH}文字以上にしてください。`);
-  if (next.length > MAX_LENGTH) return fail(400, `新しいパスワードは${MAX_LENGTH}文字までにしてください。`);
-  if (next !== again) return fail(400, "新しいパスワードが、2回で違っています。もう一度入力してください。");
-  const result = await checkPassword(req, current);
-  if (result === "locked") return fail(429, LOCKED);
-  if (result !== "ok") return fail(400, "今のパスワードが違います。");
+  const [next, again] = ["next", "again"].map((k) => (typeof req.body?.[k] === "string" ? req.body[k] : ""));
+  const fail = (error) => showPassword(res.status(400), { error });
+  if ([...next].length < MIN_LENGTH) return fail(`新しいパスワードは${MIN_LENGTH}文字以上にしてください。`);
+  if (next.length > MAX_LENGTH) return fail(`新しいパスワードは${MAX_LENGTH}文字までにしてください。`);
+  if (next !== again) return fail("新しいパスワードが、2回で違っています。もう一度入力してください。");
   await changePassword(next);
   login(req, res); // ほかの端末はログアウトされる。この端末だけ入り直す
   res.redirect("/admin/password?done=1");
