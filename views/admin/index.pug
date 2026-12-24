@@ -3,7 +3,9 @@ extends ../layout.pug
 block content
   .title-row
     h1 しおり一覧
-    a.btn(href="/admin/new") しおりを投稿
+    .title-links
+      a(href="/admin/import") まとめて登録
+      a.btn(href="/admin/new") しおりを投稿
   if items.length
     ul.rows
       each s in items

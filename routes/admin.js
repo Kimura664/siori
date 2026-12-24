@@ -149,6 +149,29 @@ router.post("/new", receive, async (req, res) => {
   res.redirect(`/shiori/${await createShiori(item, photos)}`);
 });
 
+// --- まとめて登録（画面から1件ずつ届く。タグは名前で届き、なければ追加する） ---
+router.get("/import", async (req, res) => {
+  const kinds = (await loadKinds()).map((k) => ({ key: k.key, label: k.label, options: k.options.map((o) => o.name) }));
+  res.render("admin/import", { kinds, names: (await listShiori({ withHidden: true })).map((s) => s.name) });
+});
+router.post("/import", receive, async (req, res) => {
+  const body = (req.body ??= {});
+  const wanted = Object.fromEntries(
+    (await loadKinds()).map(({ key }) => [key, [].concat(body[key] ?? []).map((t) => String(t).normalize("NFC").trim()).filter(Boolean)])
+  );
+  for (const { key, label, options } of await loadKinds()) {
+    for (const name of new Set(wanted[key])) {
+      const error = options.some((o) => o.name === name) ? undefined : await addTag(key, name);
+      if (error) return res.status(400).json({ errors: [`${label}「${name}」：${error}`] });
+    }
+  }
+  for (const { key, options } of await loadKinds())
+    body[key] = options.filter((o) => wanted[key].includes(o.name)).map((o) => o.id);
+  const { item, photos, errors } = await readForm(req);
+  if (errors.length) return res.status(400).json({ errors });
+  res.json({ no: await createShiori(item, photos) });
+});
+
 router.get("/:no/edit", findItem, (req, res) => showForm(res, { item: req.shiori, current: req.shiori }));
 router.post("/:no/edit", findItem, receive, async (req, res) => {
   const { item, photos, errors } = await readForm(req, req.shiori);

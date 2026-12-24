@@ -164,6 +164,18 @@ h1, h2, .logo { font-family: var(--title); font-weight: 700; line-height: 1.35; 
 .actions { display: flex; align-items: center; gap: 24px; }
 .delete { max-width: 600px; margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
 
+/* まとめて登録 */
+.title-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.lead { margin-bottom: 24px; }
+#message { margin-bottom: 20px; font-weight: 700; }
+#items { margin-bottom: 40px; }
+#items li { align-items: flex-start; }
+#items li > input { accent-color: var(--grape); flex: none; width: 22px; min-height: 22px; margin: 4px 0 0; }
+#items .text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: pre-line; }
+#items .note { color: var(--slate); font-size: 14px; }
+#items .status { color: var(--grape); font-weight: 700; }
+#items .bad { color: #a3243b; }
+
 /* タグの管理 */
 .kind { margin-bottom: 48px; scroll-margin-top: 16px; }
 .kind h2 { margin-bottom: 12px; font-size: 24px; }

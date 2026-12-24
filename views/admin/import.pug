@@ -1,0 +1,18 @@
+extends ../layout.pug
+
+block content
+  h1 まとめて登録
+  p.lead 登録用のファイル（.json）を選ぶと、中身を確かめてから一度に登録できます。
+  #import.form(data-names=JSON.stringify(names), data-kinds=JSON.stringify(kinds))
+    label(for="file") 登録用のファイル
+    input#file(type="file", accept=".json,application/json")
+    p#message(role="status")
+    #ready(hidden)
+      ul#items.rows
+      label.check
+        input#hide-all(type="checkbox")
+        | すべて非公開で登録する
+      .actions
+        button#start.btn(type="button")
+        a(href="/admin") 一覧に戻る
+  script(src="/js/import.js")
