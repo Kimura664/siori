@@ -10,7 +10,9 @@ block body
       h1: a(href="/") しおり博物館
       p あなたの読書体験を彩る、美しいしおりたちをご紹介します。
     .hero-img
-      img(src="/images/hero.webp", width="2000", height="724", alt="ビーズやガラスの飾りがついた4種類のしおりの写真")
+      picture
+        source(media="(max-width: 640px)", srcset="/images/hero-phone.webp", width="1150", height="1264")
+        img(src="/images/hero.webp", width="2000", height="724", alt="ビーズやガラスの飾りがついた4種類のしおりの写真")
 
   main#works.works
     form.search(role="search", action="/#works")

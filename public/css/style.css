@@ -180,9 +180,8 @@ h1, h2, .logo { font-family: var(--title); font-weight: 700; line-height: 1.35; 
 /* スマホ */
 @media (max-width: 640px) {
   .hero { background: linear-gradient(var(--lavender) 78%, var(--paper) 78%); }
-  .hero-img { padding: 0; }
-  .hero-img img { width: 170%; max-width: none; margin-left: -35%; }
-  .filters select { flex-basis: calc((100% - 16px) / 3); }
+  .hero-img { padding: 0 12px; }
+  .filters select { flex-basis: calc((100% - 16px) / 3); padding-inline: 10px 4px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 14px; }
   .grid h3 { font-size: 16px; }
   .detail { display: block; padding-top: 0; }
