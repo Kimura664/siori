@@ -47,7 +47,7 @@ h1, h2, .logo { font-family: var(--title); font-weight: 700; line-height: 1.35; 
 .hero h1 a { text-decoration: none; }
 .hero-text p { margin-top: 10px; text-wrap: balance; word-break: auto-phrase; }
 .hero-img { padding: 0 var(--gutter); background: url(/images/rack-bar.webp) center / auto 100% repeat-x; }   /* 棒だけの画像を左右にくり返し、画面の端まで伸ばす。写真と同じ大きさなので、つなぎ目がそろう */
-.hero-img img { display: block; width: 100%; max-width: 740px; margin: 0 auto; }
+.hero-img img { display: block; width: 100%; max-width: 1015px; margin: 0 auto; }
 
 /* 検索・一覧 */
 .works { max-width: 1320px; margin: 0 auto; padding: clamp(28px, 4vw, 56px) var(--gutter) clamp(56px, 7vw, 104px); }
