@@ -1,15 +1,17 @@
 """しおりの写真を整える。触るのは、傾き・切り抜き・写真全体の光・背景の色だけ。
 
 使い方:
-  python3 -I adjust.py 元の写真 出力.jpg --points x1 y1 x2 y2 ... [--rotate 度] [--margin 0.07] [--bg '#c8b9d6']
+  python3 -I adjust.py 元の写真 出力.jpg --points x1 y1 x2 y2 ... [--rotate 度] [--margin 0.07] [--bg '#c8b9d6'] [--holes x1 y1 ...] [--near]
 
 --points  しおりの輪郭の端にある点を4つ以上（元の写真のピクセル。先、曲がり、チャームの端など）
 --rotate  時計回りに回す角度
 --margin  しおりの上下に残す余白（しおりの高さに対する割合）
 --bg      白い背景を別の色にする（省略すると白のまま）
+--holes   しおりの穴や窓の中の点（元の写真のピクセル）。中の紙も背景として扱う
+--near    スマホの影がしおりの近くまでかかっているとき、すぐそばまで背景をならす
 
 出力.jpg のほかに、見比べ用の 出力-hikaku.jpg（左が調整前、右が調整後）と、
---bg のときは、しおりと判定した範囲を示す 出力-hani.png を作る。
+しおりと判定した範囲を示す 出力-hani.png を作る。
 """
 import argparse
 import math
@@ -27,19 +29,22 @@ p.add_argument("--points", type=float, nargs="+", required=True)
 p.add_argument("--rotate", type=float, default=0)
 p.add_argument("--margin", type=float, default=0.07)
 p.add_argument("--bg")
+p.add_argument("--holes", type=float, nargs="+", default=[])
+p.add_argument("--near", action="store_true")
 o = p.parse_args()
 
 # --- 傾きと切り抜き（サイトの一覧に合わせて 4:5） ---
 im = ImageOps.exif_transpose(Image.open(o.src)).convert("RGB")
 print("元の大きさ", im.size)
-pts = np.array(o.points).reshape(-1, 2)
 a = math.radians(o.rotate)
 turn = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
 middle = np.array(im.size) / 2
 # 回すと角に写真のない部分ができる。あとで紙の色でうめる
 inside = Image.new("L", im.size, 255).rotate(-o.rotate, expand=True)
 im = im.rotate(-o.rotate, Image.BICUBIC, expand=True)
-pts = (pts - middle) @ turn.T + np.array(im.size) / 2
+place = lambda q: (np.array(q, float).reshape(-1, 2) - middle) @ turn.T + np.array(im.size) / 2
+pts = place(o.points)
+holes_at = place(o.holes) if o.holes else np.empty((0, 2))
 (l, t), (r, b) = pts.min(0), pts.max(0)
 cx, cy = (l + r) / 2, (t + b) / 2
 h = max((b - t) * (1 + 2 * o.margin), (r - l) * (1 + 2 * o.margin) * 5 / 4)
@@ -103,41 +108,58 @@ edge = np.concatenate([after[:8].reshape(-1, 3), after[-8:].reshape(-1, 3), afte
 if (abs(edge - PAPER).max(1) > 40).mean() > 0.002:
     print("注意: 端に紙以外のものか濃い影が入っています。--margin を小さくするか、--points をずらしてください。")
 
-# --- 背景の色：しおりの範囲を除いて、紙の白を別の色に置きかえる（影は残る） ---
+# --- しおりの範囲を見つける ---
 out = Path(o.out)
+ratio = after / PAPER
+dark = 1 - ratio.mean(2)
+sat = ratio.max(2) - ratio.min(2)
+detail = ndimage.gaussian_filter(abs(ratio.mean(2) - ndimage.gaussian_filter(ratio.mean(2), 4)), 1.5)
+mask = np.full((H, W), cv2.GC_BGD, np.uint8)
+mask[thing] = cv2.GC_PR_BGD
+mask[thing & ((dark > 0.16) | (sat > 0.06) | (detail > 0.03))] = cv2.GC_PR_FGD
+mask[thing & ((dark > 0.42) | (sat > 0.12))] = cv2.GC_FGD
+cv2.setRNGSeed(1)
+cv2.grabCut(after[..., ::-1].astype(np.uint8).copy(), mask, None, np.zeros((1, 65)), np.zeros((1, 65)), 6, cv2.GC_INIT_WITH_MASK)
+keep = (mask == cv2.GC_FGD) | (mask == cv2.GC_PR_FGD)
+# 色も模様もない白い部分は、しおりの手がかりに囲まれているときだけ残す
+clue = ndimage.binary_opening(thing & ((dark > 0.16) | (sat > 0.06) | (detail > 0.03)))
+size = 2 * round(W * 0.02) + 1
+disk = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size))
+keep &= cv2.morphologyEx(clue.astype(np.uint8), cv2.MORPH_CLOSE, disk) > 0
+labels, n = ndimage.label(keep)
+sizes = ndimage.sum(keep, labels, range(1, n + 1))
+keep = np.isin(labels, 1 + np.flatnonzero(sizes > H * W * 0.0004))
+# 小さな穴（ビーズの明るい部分など）は、しおりの一部とみなす
+holes, n = ndimage.label(~keep)
+sizes = ndimage.sum(~keep, holes, range(1, n + 1))
+keep |= np.isin(holes, 1 + np.flatnonzero(sizes < H * W * 0.0012))
+# ふちに残った紙の白だけを、外側から数ピクセル分はがす（しおりは削らない）
+pale = (ratio.min(2) > 0.86) & (sat < 0.05)
+for _ in range(max(3, round(W / 250))):
+    keep &= ~(pale & ndimage.binary_dilation(~keep))
+for x, y in (holes_at - crop[:2]).round().astype(int):  # 教えてもらった穴の中の紙
+    spots, _ = ndimage.label((sat < 0.09) & (dark < 0.45) & keep)
+    if 0 <= x < W and 0 <= y < H and spots[y, x]:
+        hole = ndimage.binary_dilation(spots == spots[y, x], iterations=2) & (sat < 0.14)
+        keep &= ~hole
+Image.fromarray(np.where(keep[..., None], before, [255, 0, 90]).astype(np.uint8)).save(out.with_name(out.stem + "-hani.png"))
+
+if o.near:
+    blur = lambda x: cv2.GaussianBlur(x, (0, 0), W / 220)
+    safe = ndimage.binary_dilation(keep, iterations=3)
+    paper_px = (~safe & ~empty).astype(float)
+    local = np.stack([blur(after[..., c] * paper_px) for c in range(3)], -1) / np.maximum(blur(paper_px), 1e-3)[..., None]
+    near = np.clip(ndimage.distance_transform_edt(~safe) / (W * 0.012), 0, 1)[..., None]
+    after = after * (1 - near) + np.clip(after / np.maximum(local, 1) * PAPER, 0, 255) * near
+    after = after * (1 - fill) + (PAPER + grain) * fill
+    ratio = after / PAPER
+
+# --- 背景の色：しおりの範囲を除いて、紙の白を別の色に置きかえる（影は残る） ---
 if o.bg:
     color = np.array([int(o.bg.lstrip("#")[i : i + 2], 16) for i in (0, 2, 4)], float)
-    ratio = after / PAPER
-    dark = 1 - ratio.mean(2)
-    sat = ratio.max(2) - ratio.min(2)
-    detail = ndimage.gaussian_filter(abs(ratio.mean(2) - ndimage.gaussian_filter(ratio.mean(2), 4)), 1.5)
-    mask = np.full((H, W), cv2.GC_BGD, np.uint8)
-    mask[thing] = cv2.GC_PR_BGD
-    mask[thing & ((dark > 0.16) | (sat > 0.06) | (detail > 0.03))] = cv2.GC_PR_FGD
-    mask[thing & ((dark > 0.42) | (sat > 0.12))] = cv2.GC_FGD
-    cv2.setRNGSeed(1)
-    cv2.grabCut(after[..., ::-1].astype(np.uint8).copy(), mask, None, np.zeros((1, 65)), np.zeros((1, 65)), 6, cv2.GC_INIT_WITH_MASK)
-    keep = (mask == cv2.GC_FGD) | (mask == cv2.GC_PR_FGD)
-    # 色も模様もない白い部分は、しおりの手がかりに囲まれているときだけ残す
-    clue = ndimage.binary_opening(thing & ((dark > 0.16) | (sat > 0.06) | (detail > 0.03)))
-    size = 2 * round(W * 0.02) + 1
-    disk = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size))
-    keep &= cv2.morphologyEx(clue.astype(np.uint8), cv2.MORPH_CLOSE, disk) > 0
-    labels, n = ndimage.label(keep)
-    sizes = ndimage.sum(keep, labels, range(1, n + 1))
-    keep = np.isin(labels, 1 + np.flatnonzero(sizes > H * W * 0.0004))
-    # 小さな穴（ビーズの明るい部分など）は、しおりの一部とみなす
-    holes, n = ndimage.label(~keep)
-    sizes = ndimage.sum(~keep, holes, range(1, n + 1))
-    keep |= np.isin(holes, 1 + np.flatnonzero(sizes < H * W * 0.0012))
-    # ふちに残った紙の白だけを、外側から数ピクセル分はがす（しおりは削らない）
-    pale = (ratio.min(2) > 0.86) & (sat < 0.05)
-    for _ in range(max(3, round(W / 250))):
-        keep &= ~(pale & ndimage.binary_dilation(~keep))
     alpha = np.clip(ndimage.gaussian_filter(keep.astype(float), 0.9), 0, 1)[..., None]
     shade = np.clip(ratio.mean(2, keepdims=True), 0, 1.04)
     after = np.clip(after * alpha + color * shade * (1 - alpha), 0, 255)
-    Image.fromarray(np.where(keep[..., None], before, [255, 0, 90]).astype(np.uint8)).save(out.with_name(out.stem + "-hani.png"))
 
 done = Image.fromarray(after.round().astype(np.uint8))
 done.save(out, quality=95, subsampling=0)
