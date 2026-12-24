@@ -151,7 +151,7 @@ router.post("/new", receive, async (req, res) => {
 
 // --- まとめて登録（画面から1件ずつ届く。タグは名前で届き、なければ追加する） ---
 router.get("/import", async (req, res) => {
-  const kinds = (await loadKinds()).map((k) => ({ key: k.key, label: k.label, options: k.options.map((o) => o.name) }));
+  const kinds = (await loadKinds()).map((k) => ({ ...k, options: k.options.map((o) => o.name) }));
   res.render("admin/import", { kinds, names: (await listShiori({ withHidden: true })).map((s) => s.name) });
 });
 router.post("/import", receive, async (req, res) => {

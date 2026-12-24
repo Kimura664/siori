@@ -26,6 +26,7 @@ body {
 }
 h1, h2, h3, p, ul { margin: 0; padding: 0; }
 ul { list-style: none; }
+[hidden] { display: none !important; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-underline-offset: 5px; }
 a:hover { color: var(--grape); }
@@ -168,13 +169,19 @@ h1, h2, .logo { font-family: var(--title); font-weight: 700; line-height: 1.35; 
 .title-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .lead { margin-bottom: 24px; }
 #message { margin-bottom: 20px; font-weight: 700; }
-#items { margin-bottom: 40px; }
-#items li { align-items: flex-start; }
-#items li > input { accent-color: var(--grape); flex: none; width: 22px; min-height: 22px; margin: 4px 0 0; }
-#items .text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: pre-line; }
-#items .note { color: var(--slate); font-size: 14px; }
-#items .status { color: var(--grape); font-weight: 700; }
+#items { margin: 0 0 40px; padding: 0; border-top: 1px solid var(--line); list-style: none; }
+#items li { padding: 28px 0; border-bottom: 1px solid var(--line); }
+.pictures { display: flex; gap: 8px; margin-bottom: 16px; }
+.pictures img { width: 96px; height: 120px; object-fit: cover; }
+.pictures img:first-child { width: 144px; height: 180px; }
+#items .note { margin: -18px 0 22px; color: var(--slate); font-size: 14px; }
+#items details { margin-bottom: 20px; }
+#items summary { padding: 10px 0; font-weight: 700; cursor: pointer; }
+#items .status { margin-bottom: 12px; color: var(--grape); font-weight: 700; }
+#items .status:empty { display: none; }
 #items .bad { color: #a3243b; }
+.row-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.row-buttons .btn-sub { padding: 8px 16px; }
 
 /* タグの管理 */
 .kind { margin-bottom: 48px; scroll-margin-top: 16px; }

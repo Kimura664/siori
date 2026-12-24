@@ -2,13 +2,13 @@ extends ../layout.pug
 
 block content
   h1 まとめて登録
-  p.lead 登録用のファイル（.json）を選ぶと、中身を確かめてから一度に登録できます。
+  p.lead 写真をまとめて選ぶと、1枚につき1つ、しおりの入力欄ができます。
   #import.form(data-names=JSON.stringify(names), data-kinds=JSON.stringify(kinds))
-    label(for="file") 登録用のファイル
-    input#file(type="file", accept=".json,application/json")
+    label(for="file") 写真（何枚でも）
+    input#file(type="file", multiple, accept="image/jpeg,image/png,image/webp,.json,application/json")
     p#message(role="status")
     #ready(hidden)
-      ul#items.rows
+      ol#items
       label.check
         input#hide-all(type="checkbox")
         | すべて非公開で登録する
