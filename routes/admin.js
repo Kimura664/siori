@@ -2,7 +2,8 @@
 import express from "express";
 import multer from "multer";
 import sharp from "sharp";
-import { checkPassword, isAdmin, login, logout, passwordReady } from "../lib/auth.js";
+import { changePassword, checkPassword, isAdmin, login, logout, passwordReady } from "../lib/auth.js";
+import { MAX_LENGTH, MIN_LENGTH } from "../lib/password.js";
 import { createShiori, deleteShiori, getShiori, listShiori, updateShiori } from "../lib/shiori.js";
 import { addTag, countUses, deleteTag, loadKinds, renameTag } from "../lib/tags.js";
 
@@ -22,6 +23,7 @@ router.use((req, res, next) => {
 });
 
 // --- ログイン ---
+const LOCKED = "間違いが続いたため、受け付けを止めています。15分ほど待ってからお試しください。";
 router.get("/login", (req, res) => {
   if (isAdmin(req)) return res.redirect("/admin");
   res.render("admin/login", { ready: passwordReady() });
@@ -34,10 +36,7 @@ router.post("/login", async (req, res) => {
   }
   res.status(result === "locked" ? 429 : 401).render("admin/login", {
     ready: passwordReady(),
-    error:
-      result === "locked"
-        ? "間違いが続いたため、受け付けを止めています。15分ほど待ってからお試しください。"
-        : "パスワードが違います。",
+    error: result === "locked" ? LOCKED : "パスワードが違います。",
   });
 });
 
@@ -47,6 +46,24 @@ router.use((req, res, next) => (isAdmin(req) ? next() : res.redirect("/admin/log
 router.post("/logout", (req, res) => {
   logout(req, res);
   res.redirect("/");
+});
+
+// --- パスワードの変更 ---
+const showPassword = (res, data) => res.render("admin/password", { min: MIN_LENGTH, max: MAX_LENGTH, ...data });
+
+router.get("/password", (req, res) => showPassword(res, { done: req.query.done === "1" }));
+router.post("/password", async (req, res) => {
+  const [current, next, again] = ["current", "next", "again"].map((k) => (typeof req.body?.[k] === "string" ? req.body[k] : ""));
+  const fail = (status, error) => showPassword(res.status(status), { error });
+  if ([...next].length < MIN_LENGTH) return fail(400, `新しいパスワードは${MIN_LENGTH}文字以上にしてください。`);
+  if (next.length > MAX_LENGTH) return fail(400, `新しいパスワードは${MAX_LENGTH}文字までにしてください。`);
+  if (next !== again) return fail(400, "新しいパスワードが、2回で違っています。もう一度入力してください。");
+  const result = await checkPassword(req, current);
+  if (result === "locked") return fail(429, LOCKED);
+  if (result !== "ok") return fail(400, "今のパスワードが違います。");
+  await changePassword(next);
+  login(req, res); // ほかの端末はログアウトされる。この端末だけ入り直す
+  res.redirect("/admin/password?done=1");
 });
 
 // --- 一覧 ---

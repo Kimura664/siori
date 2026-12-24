@@ -16,6 +16,7 @@ html(lang="ja")
         nav(aria-label="管理メニュー")
           block logout
             a(href="/admin/tags") タグ
+            a(href="/admin/password") パスワード
             a(href="/") サイトを見る
             form(method="POST", action="/admin/logout")
               button.link(type="submit") ログアウト

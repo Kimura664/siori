@@ -1,6 +1,6 @@
 import express from "express";
 import { setupTables } from "./DB/DB.js";
-import { isAdmin, passwordReady } from "./lib/auth.js";
+import { isAdmin, passwordReady, setupPassword } from "./lib/auth.js";
 import { getPhoto, getShiori, listShiori } from "./lib/shiori.js";
 import { loadKinds, setupTags } from "./lib/tags.js";
 import adminRouter from "./routes/admin.js";
@@ -66,6 +66,7 @@ app.use((err, req, res, next) => {
 
 await setupTables();
 await setupTags();
+await setupPassword();
 const port = Number(process.env.PORT) || 3000;
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);
