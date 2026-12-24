@@ -41,13 +41,13 @@ h1, h2, .logo { font-family: var(--title); font-weight: 700; line-height: 1.35; 
 .bar nav a:hover, .link:hover { text-decoration: underline; }
 
 /* トップの大きな見出しと写真 */
-.hero { padding-bottom: 28px; background: linear-gradient(var(--lavender) 74%, var(--paper) 74%); overflow: hidden; }
-.hero-text { padding: clamp(28px, 4vw, 56px) var(--gutter) clamp(24px, 3vw, 40px); text-align: center; }
+.hero { background: var(--lavender); overflow: hidden; }
+.hero-text { padding: clamp(24px, 3vw, 44px) var(--gutter) clamp(8px, 1vw, 16px); text-align: center; }
 .hero h1 { font-size: clamp(40px, 6.5vw, 76px); }
 .hero h1 a { text-decoration: none; }
 .hero-text p { margin-top: 10px; text-wrap: balance; word-break: auto-phrase; }
-.hero-img { max-width: 1320px; margin: 0 auto; padding: 0 var(--gutter); }
-.hero-img img { width: 100%; filter: drop-shadow(0 10px 14px rgb(42 33 56 / .28)); }
+.hero-img { max-width: 1040px; margin: 0 auto; padding: 0 var(--gutter); }   /* 写真の壁は背景と同じ薄紫。下の端はぴったり付ける */
+.hero-img img { display: block; width: 100%; }
 
 /* 検索・一覧 */
 .works { max-width: 1320px; margin: 0 auto; padding: clamp(28px, 4vw, 56px) var(--gutter) clamp(56px, 7vw, 104px); }
@@ -198,8 +198,7 @@ h1, h2, .logo { font-family: var(--title); font-weight: 700; line-height: 1.35; 
 
 /* スマホ */
 @media (max-width: 640px) {
-  .hero { background: linear-gradient(var(--lavender) 78%, var(--paper) 78%); }
-  .hero-img { padding: 0 12px; }
+  .hero-img { padding: 0; }
   .filters select { flex-basis: calc((100% - 16px) / 3); padding-inline: 10px 4px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 14px; }
   .grid h3 { font-size: 16px; }
