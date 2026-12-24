@@ -64,12 +64,25 @@ app.use((err, req, res, next) => {
   res.status(500).render("message", { title: "うまく表示できませんでした" });
 });
 
-await setupTables();
-await setupTags();
-await setupPassword();
+// データベースは、しばらく使わないと最初の接続に失敗することがある。すぐにあきらめず、少し待ってやり直す
+for (let left = 5; ; left--) {
+  try {
+    await setupTables();
+    await setupTags();
+    await setupPassword();
+    break;
+  } catch (e) {
+    if (!left) throw e;
+    console.warn(`データベースの準備に失敗しました（${e.code ?? e.message}）。3秒後にやり直します。`);
+    await new Promise((done) => setTimeout(done, 3000));
+  }
+}
 const port = Number(process.env.PORT) || 3000;
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);
   if (!passwordReady())
     console.warn("ADMIN_PASSWORD_HASH が正しく設定されていないので、管理ページには入れません。npm run password で作れます。");
 });
+// Render の中継は接続を使い回す。先にこちらから切ると、ときどき 502 になるので長めに待つ
+server.keepAliveTimeout = 120_000;
+server.headersTimeout = 125_000;
