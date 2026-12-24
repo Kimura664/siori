@@ -11,7 +11,7 @@
   --line: #d9d2e0;
   --paper: #fff;
   --gutter: max(5vw, 18px);
-  --title: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --mincho: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
 }
 
 /* 共通 */
@@ -21,7 +21,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 16px/1.8 "Zen Kaku Gothic New", "Hiragino Sans", Meiryo, sans-serif;
+  font: 500 16px/1.8 var(--mincho);
   overflow-wrap: anywhere;
 }
 h1, h2, h3, p, ul { margin: 0; padding: 0; }
@@ -31,7 +31,7 @@ img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-underline-offset: 5px; }
 a:hover { color: var(--grape); }
 :focus-visible { outline: 3px solid var(--grape); outline-offset: 3px; }
-h1, h2, .logo { font-family: var(--title); font-weight: 700; line-height: 1.35; }
+h1, h2, .logo { font-weight: 500; line-height: 1.35; letter-spacing: .1em; }
 
 /* ヘッダー */
 .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 24px; padding: 12px var(--gutter); background: var(--lavender); }
@@ -43,9 +43,9 @@ h1, h2, .logo { font-family: var(--title); font-weight: 700; line-height: 1.35; 
 /* トップの大きな見出しと写真 */
 .hero { background: var(--lavender); overflow: hidden; }
 .hero-text { padding: clamp(24px, 3vw, 44px) var(--gutter) clamp(8px, 1vw, 16px); text-align: center; }
-.hero h1 { font-size: clamp(40px, 6.5vw, 76px); }
+.hero h1 { padding-left: .16em; font-size: clamp(40px, 6.5vw, 76px); letter-spacing: .16em; }   /* 左の余白は、最後の字のあとの字間とつり合わせて中央に見せるため */
 .hero h1 a { text-decoration: none; }
-.hero-text p { margin-top: 10px; text-wrap: balance; word-break: auto-phrase; }
+.hero-text p { margin-top: 10px; letter-spacing: .06em; text-wrap: balance; word-break: auto-phrase; }
 .hero-img { padding: 0 var(--gutter); background: url(/images/rack-bar.webp) center / auto 100% repeat-x; }   /* 棒だけの画像を左右にくり返し、画面の端まで伸ばす。写真と同じ大きさなので、つなぎ目がそろう */
 .hero-img img { display: block; width: 100%; max-width: 1015px; margin: 0 auto; }
 
@@ -68,7 +68,7 @@ h1, h2, .logo { font-family: var(--title); font-weight: 700; line-height: 1.35; 
 .grid a:hover img { transform: scale(1.04); }
 .grid h3 { font-size: 19px; line-height: 1.5; }
 .grid p { color: var(--soft); }
-.no { font: 700 16px/1.5 var(--title); color: var(--slate); }
+.no { font: 600 19px/1.4 "Cormorant Garamond", var(--mincho); font-variant-numeric: lining-nums; letter-spacing: .05em; color: var(--slate); }
 .empty { padding: 56px 20px; background: #f1edf5; text-align: center; }
 
 /* しおり1件のページ */
@@ -94,7 +94,7 @@ h1, h2, .logo { font-family: var(--title); font-weight: 700; line-height: 1.35; 
 .near { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 28px; padding: 20px var(--gutter) 56px; }
 .near a { padding: 8px 0; }
 
-.about h1 { font-size: clamp(26px, 3.4vw, 38px); }
+.about h1 { letter-spacing: .05em; text-wrap: balance; word-break: auto-phrase; font-size: clamp(26px, 3.4vw, 38px); }
 .about dl { margin: 20px 0; border-top: 1px solid var(--line); }
 .about dl div { display: flex; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .about dt { flex: none; width: 5em; color: var(--soft); }
@@ -129,7 +129,7 @@ h1, h2, .logo { font-family: var(--title); font-weight: 700; line-height: 1.35; 
 .rows { border-top: 1px solid var(--line); }
 .rows li { display: flex; align-items: center; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .rows li > div { flex: 1; }
-.rows img, .rows h2 { font: inherit; font-size: 18px; font-weight: 700; }
+.rows img, .rows h2 { font: inherit; font-size: 18px; font-weight: 700; letter-spacing: normal; }
 .rows p { color: var(--soft); }
 
 .rows img { flex: none; width: 80px; height: 100px; object-fit: cover; }
