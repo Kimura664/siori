@@ -1,4 +1,5 @@
 extends layout.pug
+include share.pug
 
 mixin slider(link)
   .slider
@@ -19,6 +20,7 @@ mixin slider(link)
 
 block title
   title #{item.name} | しおり博物館
+  +share({ title: item.name, type: "article", url: `${base}/shiori/${item.no}`, noindex: Boolean(item.hidden), image: `${base}/card/${item.photo_id}`, alt: item.name, description: summary })
 
 block body
   header.bar

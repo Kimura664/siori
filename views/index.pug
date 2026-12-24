@@ -1,8 +1,12 @@
 extends layout.pug
+include share.pug
 
 block title
-  title= chosen.length ? `${chosen.join(" × ")}のしおり | しおり博物館` : "しおり博物館"
-  meta(name="description", content="集めたしおりを、ひとつずつ紹介する個人サイトです。")
+  - const title = chosen.length ? `${chosen.join(" × ")}のしおり | しおり博物館` : "しおり博物館"
+  title= title
+  +share({ title, type: "website", url: `${base}/`, noindex: Boolean(q || chosen.length), image: `${base}/images/card.jpg`, alt: "棒に掛かって並んだ、飾りつきのしおり", description: "読書の時間を彩る、美しいしおりのコレクション。金属、革、和風、透かし彫りなど、集めたしおりをひとつずつ写真で紹介する個人サイトです。" })
+  if google
+    meta(name="google-site-verification", content=google)
 
 block body
   .hero
