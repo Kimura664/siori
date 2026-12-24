@@ -5,7 +5,7 @@ import sharp from "sharp";
 import { changePassword, checkPassword, isAdmin, login, logout, passwordReady } from "../lib/auth.js";
 import { MAX_LENGTH, MIN_LENGTH } from "../lib/password.js";
 import { createShiori, deleteShiori, getShiori, listShiori, updateShiori } from "../lib/shiori.js";
-import { addTag, countUses, deleteTag, loadKinds, renameTag } from "../lib/tags.js";
+import { addTag, checkName, countUses, deleteTag, fold, loadKinds, renameTag } from "../lib/tags.js";
 
 // 無料のサーバーはメモリが少ないので、写真は1枚ずつ控えめに処理する
 sharp.concurrency(1);
@@ -101,7 +101,21 @@ async function convertPhoto(file) {
   return { image: await shrink(1600, 1600, 82), thumb: await shrink(800, 800, 78) };
 }
 
-async function readForm(req, current) {
+async function readTags(body) {
+  const tags = {};
+  const errors = [];
+  for (const { key, label, multiple, required, options } of await loadKinds()) {
+    const chosen = [].concat(body[key] ?? []).map(String);
+    const ids = options.map((o) => String(o.id)).filter((id) => chosen.includes(id));
+    tags[key] = (multiple ? ids : ids.slice(0, 1)).join(",");
+    if (required && !tags[key]) errors.push(`${label}を選んでください。`);
+    if (tags[key].length > 100) errors.push(`${label}が多すぎます。少し減らしてください。`);
+  }
+  return { tags, errors };
+}
+
+// タグのほかの入力（文章と写真）
+async function readContent(req, current) {
   const body = req.body || {};
   const text = (key) => String(body[key] ?? "").replace(/\r\n/g, "\n").trim();
   const item = {
@@ -111,13 +125,6 @@ async function readForm(req, current) {
     hidden: body.hidden ? 1 : 0,
   };
   const errors = [];
-  for (const { key, label, multiple, required, options } of await loadKinds()) {
-    const chosen = [].concat(body[key] ?? []).map(String);
-    const ids = options.map((o) => String(o.id)).filter((id) => chosen.includes(id));
-    item[key] = (multiple ? ids : ids.slice(0, 1)).join(",");
-    if (required && !item[key]) errors.push(`${label}を選んでください。`);
-    if (item[key].length > 100) errors.push(`${label}が多すぎます。少し減らしてください。`);
-  }
   if (req.uploadError) errors.push(req.uploadError);
   if (!item.name) errors.push("名前を入力してください。");
   if ([...item.name].length > 60) errors.push("名前は60字までです。");
@@ -140,6 +147,12 @@ async function readForm(req, current) {
   }
   if (!current && !req.uploadError && !req.files?.photo0) errors.push("メイン写真を選んでください。");
   return { item, photos, errors };
+}
+
+async function readForm(req, current) {
+  const { tags, errors } = await readTags(req.body || {});
+  const content = await readContent(req, current);
+  return { item: { ...content.item, ...tags }, photos: content.photos, errors: [...errors, ...content.errors] };
 }
 
 // 写真が大きすぎるときなども、入力画面に戻して理由を伝える
@@ -170,20 +183,38 @@ router.get("/import", async (req, res) => {
   res.render("admin/import", { kinds, names: (await listShiori({ withHidden: true })).map((s) => s.name) });
 });
 router.post("/import", receive, async (req, res) => {
-  const body = (req.body ??= {});
-  const wanted = Object.fromEntries(
-    (await loadKinds()).map(({ key }) => [key, [].concat(body[key] ?? []).map((t) => String(t).normalize("NFC").trim()).filter(Boolean)])
-  );
-  for (const { key, label, options } of await loadKinds()) {
-    for (const name of new Set(wanted[key])) {
-      const error = options.some((o) => o.name === name) ? undefined : await addTag(key, name);
-      if (error) return res.status(400).json({ errors: [`${label}「${name}」：${error}`] });
+  const body = req.body || {};
+  const { item, photos, errors } = await readContent(req);
+  const wanted = {};
+  const added = [];
+  for (const { key, label, multiple, required, options } of await loadKinds()) {
+    const names = [].concat(body[key] ?? []).map((t) => String(t).normalize("NFC").trim()).filter(Boolean);
+    wanted[key] = multiple ? names : names.slice(0, 1);
+    if (required && !names.length) errors.push(`${label}を選んでください。`);
+    const known = new Set(options.map((o) => fold(o.name)));
+    for (const name of wanted[key]) {
+      if (known.has(fold(name))) continue;
+      known.add(fold(name));
+      const error = checkName(name);
+      if (error) errors.push(`${label}「${name}」：${error}`);
+      added.push({ key, label, name });
     }
   }
-  for (const { key, options } of await loadKinds())
-    body[key] = options.filter((o) => wanted[key].includes(o.name)).map((o) => o.id);
-  const { item, photos, errors } = await readForm(req);
   if (errors.length) return res.status(400).json({ errors });
+
+  // 新しいタグは、ほかの入力に問題がないと分かってから追加する
+  for (const { key, label, name } of added) {
+    const error = await addTag(key, name);
+    if (error) return res.status(400).json({ errors: [`${label}「${name}」：${error}`] });
+  }
+  const ids = {};
+  for (const { key, options } of await loadKinds()) {
+    const names = wanted[key].map(fold);
+    ids[key] = options.filter((o) => names.includes(fold(o.name))).map((o) => o.id);
+  }
+  const chosen = await readTags(ids);
+  if (chosen.errors.length) return res.status(400).json({ errors: chosen.errors });
+  Object.assign(item, chosen.tags);
   res.json({ no: await createShiori(item, photos) });
 });
 
