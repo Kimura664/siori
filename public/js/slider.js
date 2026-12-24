@@ -27,19 +27,22 @@
   const page = setup(document.querySelector(".detail .slider"));
   const viewer = document.getElementById("viewer");
   const full = setup(viewer.querySelector(".slider"));
+  let seen = 0; // 拡大表示で見ている写真。閉じたあとでは位置を調べられないので、覚えておく
+  viewer.querySelector(".slides").addEventListener("scroll", () => {
+    if (viewer.open) seen = full.index();
+  }, { passive: true });
 
   document.querySelectorAll(".detail .slides a").forEach((a, i) => a.addEventListener("click", (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
     viewer.showModal();
+    seen = i;
     full.go(i, "instant");
     full.update();
   }));
-  viewer.querySelector(".close").addEventListener("click", () => {
-    const i = full.index();
-    viewer.close();
-    page.go(i, "instant"); // 閉じたときに見ていた写真へ合わせる
-  });
+  viewer.querySelector(".close").addEventListener("click", () => viewer.close());
+  // 「×」でも Esc キーでも、閉じたときに見ていた写真へ合わせる
+  viewer.addEventListener("close", () => page.go(seen, "instant"));
   document.addEventListener("keydown", (e) => {
     const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (!n || e.altKey || e.ctrlKey || e.metaKey) return;
