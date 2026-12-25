@@ -2,7 +2,7 @@ extends layout.pug
 include share.pug
 
 block title
-  - const title = chosen.length ? `${chosen.join(" × ")}のしおり | しおり博物館` : "しおり博物館"
+  - const title = chosen.length ? `${chosen.join(" × ")}のしおり | しおり不定期便` : "しおり不定期便"
   title= title
   +share({ title, type: "website", url: `${base}/`, noindex: Boolean(q || chosen.length), image: `${base}/images/card.jpg`, alt: "棒に掛かって並んだ、飾りつきのしおり", description: "読書の時間を彩る、美しいしおりのコレクション。金属、革、和風、透かし彫りなど、集めたしおりをひとつずつ写真で紹介する個人サイトです。" })
   if google
@@ -11,7 +11,7 @@ block title
 block body
   .hero
     .hero-text
-      h1: a(href="/") しおり博物館
+      h1: a(href="/") しおり不定期便
       p あなたの読書体験を彩る、美しいしおりたちをご紹介します。
     .hero-img
       picture
@@ -50,5 +50,5 @@ block body
       p.empty= chosen.length || q ? "見つかりませんでした。条件を変えてお試しください。" : "まだ展示がありません。"
 
   footer.site-foot
-    p &copy; しおり博物館
+    p &copy; しおり不定期便
   script(src="/js/filter.js")

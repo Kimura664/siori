@@ -19,12 +19,12 @@ mixin slider(link)
         button.next(type="button", aria-label="次の写真") ›
 
 block title
-  title #{item.name} | しおり博物館
+  title #{item.name} | しおり不定期便
   +share({ title: item.name, type: "article", url: `${base}/shiori/${item.no}`, noindex: Boolean(item.hidden), image: `${base}/card/${item.photo_id}`, alt: item.name, description: summary })
 
 block body
   header.bar
-    a.logo(href="/") しおり博物館
+    a.logo(href="/") しおり不定期便
     if admin
       nav
         a(href=`/admin/${item.no}/edit`) 編集する
@@ -58,7 +58,7 @@ block body
     if item.next
       a(href=`/shiori/${item.next}`, rel="next") 次のしおり ›
   footer.site-foot
-    p &copy; しおり博物館
+    p &copy; しおり不定期便
 
   dialog#viewer(aria-label=`${item.name}の写真`)
     +slider(false)

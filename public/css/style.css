@@ -43,7 +43,7 @@ h1, h2, .logo { font-weight: 500; line-height: 1.35; letter-spacing: .1em; }
 /* トップの大きな見出しと写真 */
 .hero { background: var(--lavender); overflow: hidden; }
 .hero-text { padding: clamp(24px, 3vw, 44px) var(--gutter) clamp(8px, 1vw, 16px); text-align: center; }
-.hero h1 { padding-left: .16em; font-size: clamp(40px, 6.5vw, 76px); letter-spacing: .16em; }   /* 左の余白は、最後の字のあとの字間とつり合わせて中央に見せるため */
+.hero h1 { padding-left: .16em; font-size: max(min(10vw, 40px), min(6.5vw, 76px)); letter-spacing: .16em; }   /* 左の余白は、最後の字のあとの字間とつり合わせて中央に見せるため */
 .hero h1 a { text-decoration: none; }
 .hero-text p { margin-top: 10px; letter-spacing: .06em; text-wrap: balance; word-break: auto-phrase; }
 .hero-img { padding: 0 var(--gutter); background: url(/images/rack-bar.webp) center / auto 100% repeat-x; }   /* 棒だけの画像を左右にくり返し、画面の端まで伸ばす。写真と同じ大きさなので、つなぎ目がそろう */
